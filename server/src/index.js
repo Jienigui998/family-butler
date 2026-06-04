@@ -15,6 +15,11 @@ initDB();
 
 app.use('/api', routes);
 
+app.use((err, req, res, next) => {
+  console.error('Unhandled error:', err);
+  res.status(500).json({ error: '服务器内部错误' });
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
