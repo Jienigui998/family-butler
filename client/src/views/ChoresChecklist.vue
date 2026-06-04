@@ -2,11 +2,14 @@
 import { ref, onMounted, computed } from 'vue'
 import { useTaskStore, type DailyInstance } from '../stores/task'
 import { useDictStore } from '../stores/dict'
+import CreateDrawer from '../components/CreateDrawer.vue'
 
 const taskStore = useTaskStore()
 const dictStore = useDictStore()
 const currentPage = ref(1)
 const pageSize = 10
+const editingTemplateId = ref<string | null>(null)
+const hasMoreData = ref(true)
 
 const groupedByDate = computed(() => {
   const groups: Record<string, DailyInstance[]> = {}
@@ -44,8 +47,10 @@ function getDateProgress(dateStr: string) {
 }
 
 async function loadPage(page: number) {
+  if (page < 1) return
   currentPage.value = page
-  await taskStore.loadInstancesPage(page, pageSize)
+  const res = await taskStore.loadInstancesPage(page, pageSize)
+  hasMoreData.value = taskStore.instances.length >= pageSize
 }
 
 async function toggleComplete(inst: DailyInstance) {
@@ -53,8 +58,18 @@ async function toggleComplete(inst: DailyInstance) {
   inst.is_completed = inst.is_completed ? 0 : 1
 }
 
+function openEdit(inst: DailyInstance) {
+  editingTemplateId.value = inst.template_id
+}
+
+function onEditSaved() {
+  editingTemplateId.value = null
+  loadPage(currentPage.value)
+}
+
 onMounted(async () => {
   await dictStore.loadDicts()
+  await taskStore.loadTemplates()
   await loadPage(1)
 })
 </script>
@@ -90,20 +105,21 @@ onMounted(async () => {
                     <span v-if="inst.is_completed && inst.completed_at" class="text-emerald-600">✓ {{ inst.completed_at.slice(11, 16) }} 完成</span>
                   </div>
                 </div>
-                <div class="w-7 h-7 rounded-md flex items-center justify-center cursor-pointer text-sm shrink-0" :class="inst.is_completed ? 'bg-amber-400 text-white shadow' : 'bg-gray-100 text-gray-400 border border-gray-200'">✎</div>
+                <div class="w-7 h-7 rounded-md flex items-center justify-center cursor-pointer text-sm shrink-0" :class="inst.is_completed ? 'bg-amber-400 text-white shadow' : 'bg-gray-100 text-gray-400 border border-gray-200'" @click="openEdit(inst)">✎</div>
               </div>
             </div>
           </div>
         </div>
       </div>
+      <div v-if="taskStore.instances.length === 0" class="text-xs text-gray-300 text-center py-8 border-dashed border border-gray-200 rounded">📋 暂无待办任务，点击右下角 + 创建吧~</div>
     </div>
 
     <div class="bg-white border-t border-gray-200 px-3.5 py-2.5 flex items-center justify-center gap-3">
-      <span class="text-xs text-gray-400 cursor-pointer" @click="loadPage(currentPage - 1)">‹ 上一页</span>
-      <div class="flex gap-1">
-        <span v-for="p in 3" :key="p" class="w-6.5 h-6.5 rounded flex items-center justify-center text-xs cursor-pointer" :class="p === currentPage ? 'bg-amber-400 text-white font-medium' : 'text-[#57534e]'" @click="loadPage(p)">{{ p }}</span>
-      </div>
-      <span class="text-xs text-gray-400 cursor-pointer" @click="loadPage(currentPage + 1)">下一页 ›</span>
+      <span class="text-xs text-gray-400 cursor-pointer" :class="currentPage <= 1 ? 'opacity-30 cursor-default' : ''" @click="loadPage(currentPage - 1)">‹ 上一页</span>
+      <span class="text-xs text-[#57534e] font-medium">第 {{ currentPage }} 页</span>
+      <span class="text-xs text-gray-400 cursor-pointer" :class="!hasMoreData ? 'opacity-30 cursor-default' : ''" @click="loadPage(currentPage + 1)">下一页 ›</span>
     </div>
+
+    <CreateDrawer v-if="editingTemplateId" :templateId="editingTemplateId" @close="editingTemplateId = null" @saved="onEditSaved" />
   </div>
 </template>

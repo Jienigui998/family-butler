@@ -60,6 +60,10 @@ export const useTaskStore = defineStore('task', {
       this.instances = res.data
       return { startDate: res.start_date, endDate: res.end_date }
     },
+    async loadTemplates() {
+      const res = await api.get<{ data: TaskTemplate[] }>('/tasks/templates')
+      this.templates = res.data
+    },
     async loadCalendar(year: number, month: number, assignee?: string) {
       let url = `/tasks/calendar?year=${year}&month=${month}`
       if (assignee) url += `&assignee=${assignee}`

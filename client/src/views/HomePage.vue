@@ -1,20 +1,65 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useTaskStore } from '../stores/task'
 import { usePlanStore } from '../stores/plan'
+import { useDictStore } from '../stores/dict'
 import FAB from '../components/FAB.vue'
 
 const taskStore = useTaskStore()
 const planStore = usePlanStore()
+const dictStore = useDictStore()
+
+const now = new Date()
+const currentYear = now.getFullYear()
+const currentMonth = now.getMonth() + 1
+const today = now.getDate()
+
+const weekDays = computed(() => {
+  const monday = new Date(now)
+  monday.setDate(now.getDate() - (now.getDay() === 0 ? 6 : now.getDay() - 1))
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(monday)
+    d.setDate(monday.getDate() + i)
+    return d
+  })
+})
+
+const categoryTagColors: Record<string, string> = {
+  cat_kitchen: 'bg-amber-50 text-amber-700',
+  cat_clean: 'bg-pink-50 text-pink-700',
+  cat_bedroom: 'bg-green-50 text-green-700',
+  cat_laundry: 'bg-blue-50 text-blue-700',
+  cat_garden: 'bg-emerald-50 text-emerald-700',
+  cat_pet: 'bg-purple-50 text-purple-700',
+}
 
 onMounted(async () => {
+  dictStore.loadDicts()
   await Promise.all([
     taskStore.loadTodaySummary(),
     taskStore.loadImportant(),
     planStore.loadPlans(),
-    taskStore.loadCalendar(2026, 6),
+    taskStore.loadCalendar(currentYear, currentMonth),
   ])
 })
+
+function getDateStr(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+}
+
+function getTasksForDate(d: Date) {
+  const dateStr = getDateStr(d)
+  return taskStore.calendarData.filter(i => i.instance_date === dateStr)
+}
+
+function isToday(d: Date) {
+  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()
+}
+
+async function toggleTodayTask(task: any) {
+  await taskStore.toggleInstance(task.id)
+  await taskStore.loadTodaySummary()
+}
 
 const cardGradients = [
   'linear-gradient(135deg,#fbbf24,#fb923c)',
@@ -25,6 +70,7 @@ const cardGradients = [
 ]
 
 const currentSaying = { icon: '🌻', text: '"家是温暖的港湾，日子是细水长流的诗。"', sub: '☀️ 今天也是充满阳光的一天' }
+const weekDayNames = ['周一','周二','周三','周四','周五','周六','周日']
 </script>
 
 <template>
@@ -59,7 +105,7 @@ const currentSaying = { icon: '🌻', text: '"家是温暖的港湾，日子是�
         </div>
         <div class="space-y-1.5">
           <div v-for="task in taskStore.todaySummary.tasks" :key="task.id" class="flex items-center gap-1.5 px-2 py-1.5 rounded-md" :class="task.is_completed ? 'bg-green-50' : 'border border-amber-200'">
-            <div class="w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 cursor-pointer" :class="task.is_completed ? 'bg-emerald-500 text-white text-[8px]' : 'border-2 border-amber-400'" @click="taskStore.toggleInstance(task.id)">{{ task.is_completed ? '✓' : '' }}</div>
+            <div class="w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 cursor-pointer" :class="task.is_completed ? 'bg-emerald-500 text-white text-[8px]' : 'border-2 border-amber-400'" @click="toggleTodayTask(task)">{{ task.is_completed ? '✓' : '' }}</div>
             <span class="flex-1 text-sm" :class="task.is_completed ? 'text-emerald-800 line-through' : 'text-[#57534e]'">{{ task.name }}</span>
             <span class="text-[11px] text-gray-400">{{ task.preferred_time }}</span>
           </div>
@@ -92,12 +138,10 @@ const currentSaying = { icon: '🌻', text: '"家是温暖的港湾，日子是�
         </div>
       </div>
       <div class="grid grid-cols-7 gap-1">
-        <div v-for="day in 7" :key="day" class="text-center py-2 px-1 rounded-lg border" :class="day === 1 ? 'bg-amber-50 border-amber-200' : 'border-gray-200'">
-          <div class="text-xs font-semibold" :class="day === 1 ? 'text-amber-800' : 'text-[#57534e]'">{{ ['周一','周二','周三','周四','周五','周六','周日'][day-1] }}</div>
-          <div class="text-[11px] text-gray-400 mt-0.5">{{ day }}日</div>
-          <div v-if="day === 1 || day === 3 || day === 6" class="border border-amber-100 rounded px-1 py-0.5 mt-1 text-[11px] text-amber-800 bg-white">🍳 做饭</div>
-          <div v-if="day === 3" class="border border-pink-100 rounded px-1 py-0.5 mt-1 text-[11px] text-pink-700 bg-white">🛏️ 换床单</div>
-          <div v-if="day === 6" class="border border-green-100 rounded px-1 py-0.5 mt-1 text-[11px] text-green-700 bg-white">🧼 大扫除</div>
+        <div v-for="(d, idx) in weekDays" :key="idx" class="text-center py-2 px-1 rounded-lg border min-h-[72px]" :class="isToday(d) ? 'bg-amber-50 border-amber-400' : (d.getDay() === 0 || d.getDay() === 6) ? 'bg-green-50 border-green-200' : 'border-gray-200'">
+          <div class="text-xs font-semibold" :class="isToday(d) ? 'text-amber-800' : 'text-[#57534e]'">{{ weekDayNames[idx] }}</div>
+          <div class="text-[11px] text-gray-400 mt-0.5">{{ d.getDate() }}日</div>
+          <div v-for="t in getTasksForDate(d).slice(0, 2)" :key="t.id" class="border rounded px-1 py-0.5 mt-0.5 text-[10px] truncate" :class="categoryTagColors[t.category] || 'bg-gray-50 text-gray-500'">{{ t.name }}</div>
         </div>
       </div>
     </div>

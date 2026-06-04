@@ -3,7 +3,8 @@ import { ref, onMounted } from 'vue'
 import { useDictStore } from '../stores/dict'
 import { useTaskStore } from '../stores/task'
 
-const emit = defineEmits(['close'])
+const props = defineProps<{ templateId?: string }>()
+const emit = defineEmits(['close', 'saved'])
 const dictStore = useDictStore()
 const taskStore = useTaskStore()
 
@@ -18,11 +19,32 @@ const form = ref({
   start_date: new Date().toISOString().slice(0, 10),
   preferred_time: '09:00',
   plan_id: null as string | null,
+  is_active: true as boolean,
 })
 
 const saving = ref(false)
+const isEdit = ref(false)
 
-onMounted(async () => { await dictStore.loadDicts() })
+onMounted(async () => {
+  await dictStore.loadDicts()
+  if (props.templateId) {
+    isEdit.value = true
+    const tpl = taskStore.templates.find(t => t.id === props.templateId)
+    if (tpl) {
+      form.value.name = tpl.name
+      form.value.description = tpl.description
+      form.value.assignee = tpl.assignee
+      form.value.category = tpl.category
+      form.value.is_important = !!tpl.is_important
+      form.value.schedule_type = tpl.schedule_type
+      form.value.schedule_config = tpl.schedule_config
+      form.value.start_date = tpl.start_date
+      form.value.preferred_time = tpl.preferred_time
+      form.value.plan_id = tpl.plan_id
+      form.value.is_active = !!tpl.is_active
+    }
+  }
+})
 
 function setAssignee(val: string) { form.value.assignee = val === form.value.assignee ? '' : val }
 function setCategory(val: string) { form.value.category = val === form.value.category ? '' : val }
@@ -37,11 +59,16 @@ function setScheduleType(type: string) {
   }
 }
 
-async function createTask() {
+async function saveTask() {
   if (!form.value.name || !form.value.assignee || !form.value.category) return
   saving.value = true
   try {
-    await taskStore.createTemplate({ ...form.value, is_important: form.value.is_important ? 1 : 0 })
+    if (isEdit.value && props.templateId) {
+      await taskStore.updateTemplate(props.templateId, { ...form.value, is_important: form.value.is_important ? 1 : 0, is_active: form.value.is_active ? 1 : 0 })
+    } else {
+      await taskStore.createTemplate({ ...form.value, is_important: form.value.is_important ? 1 : 0 })
+    }
+    emit('saved')
     emit('close')
   } finally { saving.value = false }
 }
@@ -64,7 +91,7 @@ function getConfigLabel(): string {
     <div class="flex-1 bg-black/30" @click="emit('close')"></div>
     <div class="w-[340px] bg-white shadow-2xl flex flex-col">
       <div class="px-4 py-4 border-b border-gray-100 flex justify-between items-center">
-        <span class="text-sm font-semibold text-[#57534e]">➕ 创建任务</span>
+        <span class="text-sm font-semibold text-[#57534e]">{{ isEdit ? '✎ 编辑任务' : '➕ 创建任务' }}</span>
         <div class="w-7 h-7 rounded-md flex items-center justify-center cursor-pointer text-base text-gray-400 border border-gray-200" @click="emit('close')">✕</div>
       </div>
       <div class="flex-1 overflow-y-auto px-4 py-3 space-y-3">
@@ -116,7 +143,7 @@ function getConfigLabel(): string {
         </div>
       </div>
       <div class="px-4 py-3 border-t border-gray-100 flex gap-2.5">
-        <button class="flex-1 py-2 bg-amber-400 rounded-lg text-sm font-medium text-white shadow-md disabled:opacity-50" :disabled="saving || !form.name || !form.assignee || !form.category" @click="createTask">{{ saving ? '创建中...' : '创建任务' }}</button>
+        <button class="flex-1 py-2 bg-amber-400 rounded-lg text-sm font-medium text-white shadow-md disabled:opacity-50" :disabled="saving || !form.name || !form.assignee || !form.category" @click="saveTask">{{ saving ? '保存中...' : (isEdit ? '保存修改' : '创建任务') }}</button>
         <button class="flex-1 py-2 rounded-lg text-sm text-gray-400 border border-gray-200" @click="emit('close')">取消</button>
       </div>
     </div>
