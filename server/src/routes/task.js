@@ -4,22 +4,36 @@ import { v4 as uuidv4 } from 'uuid';
 
 const router = Router();
 
+function toLocalDateStr(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function todayLocal() {
+  return toLocalDateStr(new Date());
+}
+
 function generateInstanceDates(template) {
   const config = JSON.parse(template.schedule_config || '{}');
-  const startDate = new Date(template.start_date);
-  const endDate = template.end_date ? new Date(template.end_date) : null;
+  const startDate = new Date(template.start_date + 'T00:00:00');
+  const endDate = template.end_date ? new Date(template.end_date + 'T00:00:00') : null;
   const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const todayLocalStr = todayLocal();
   const dates = [];
-  const maxDate = new Date(today);
+  const maxDate = new Date();
   maxDate.setDate(maxDate.getDate() + 90);
+  maxDate.setHours(0, 0, 0, 0);
   const limit = endDate && endDate < maxDate ? endDate : maxDate;
   let current = new Date(Math.max(startDate.getTime(), today.getTime()));
+  current.setHours(0, 0, 0, 0);
   while (current <= limit) {
     let include = false;
+    const currentDateStr = toLocalDateStr(current);
     switch (template.schedule_type) {
       case 'once':
-        if (current.toISOString().slice(0, 10) === template.start_date) include = true;
+        if (currentDateStr === template.start_date) include = true;
         break;
       case 'daily': {
         const interval = config.interval || 1;
@@ -46,7 +60,7 @@ function generateInstanceDates(template) {
       }
     }
     if (include) {
-      dates.push(current.toISOString().slice(0, 10));
+      dates.push(currentDateStr);
     }
     current.setDate(current.getDate() + 1);
   }
@@ -56,14 +70,14 @@ function generateInstanceDates(template) {
 function regenerateFutureInstances(templateId) {
   const template = db.prepare('SELECT * FROM task_template WHERE id = ?').get(templateId);
   if (!template) return;
-  const today = new Date().toISOString().slice(0, 10);
-  db.prepare('DELETE FROM task_daily_instance WHERE template_id = ? AND instance_date > ?').run(templateId, today);
+  const todayStr = todayLocal();
+  db.prepare('DELETE FROM task_daily_instance WHERE template_id = ? AND instance_date > ?').run(templateId, todayStr);
   if (!template.is_active) return;
   const dates = generateInstanceDates(template);
   const insertInstance = db.prepare('INSERT INTO task_daily_instance (id, template_id, instance_date, created_by_id, created_by_name, updated_by_id, updated_by_name) VALUES (?, ?, ?, ?, ?, ?, ?)');
   const insertMany = db.transaction((items) => {
     for (const date of items) {
-      if (date > today) {
+      if (date > todayStr) {
         insertInstance.run(uuidv4(), templateId, date, template.created_by_id, template.created_by_name, template.updated_by_id, template.updated_by_name);
       }
     }
@@ -130,7 +144,7 @@ router.put('/templates/:id', (req, res) => {
 router.delete('/templates/:id', (req, res) => {
   try {
     const { keep_history } = req.query;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayLocal();
     if (keep_history === 'true') {
       db.prepare('DELETE FROM task_daily_instance WHERE template_id = ? AND instance_date > ? AND is_completed = 0').run(req.params.id, today);
       db.prepare('UPDATE task_template SET is_active = 0 WHERE id = ?').run(req.params.id);
@@ -147,16 +161,16 @@ router.delete('/templates/:id', (req, res) => {
 router.get('/instances', (req, res) => {
   try {
     const { start_date, end_date, page = 1, page_size = 10 } = req.query;
-    const today = new Date().toISOString().slice(0, 10);
-    let queryStart = start_date || today;
+    const todayStr = todayLocal();
+    let queryStart = start_date || todayStr;
     let queryEnd = end_date;
     if (!queryEnd && !start_date) {
-      const start = new Date(today);
+      const start = new Date(todayStr + 'T00:00:00');
       start.setDate(start.getDate() + (page - 1) * page_size);
-      queryStart = start.toISOString().slice(0, 10);
+      queryStart = toLocalDateStr(start);
       const end = new Date(start);
       end.setDate(end.getDate() + page_size - 1);
-      queryEnd = end.toISOString().slice(0, 10);
+      queryEnd = toLocalDateStr(end);
     }
     const instances = db.prepare('SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.is_important, t.plan_id FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date BETWEEN ? AND ? AND t.is_active = 1 ORDER BY i.instance_date, t.preferred_time').all(queryStart, queryEnd);
     res.json({ data: instances, start_date: queryStart, end_date: queryEnd });
@@ -209,8 +223,8 @@ router.get('/calendar', (req, res) => {
 
 router.get('/today-summary', (req, res) => {
   try {
-    const today = new Date().toISOString().slice(0, 10);
-    const tasks = db.prepare("SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.is_important, t.plan_id FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date = ? AND t.is_active = 1 ORDER BY t.preferred_time").all(today);
+    const todayStr = todayLocal();
+    const tasks = db.prepare("SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.is_important, t.plan_id FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date = ? AND t.is_active = 1 ORDER BY t.preferred_time").all(todayStr);
     const total = tasks.length;
     const done = tasks.filter(t => t.is_completed).length;
     res.json({ data: { tasks, total, done } });
@@ -225,7 +239,7 @@ router.get('/important', (req, res) => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const importantItems = templates.map(t => {
-      const start = new Date(t.start_date);
+      const start = new Date(t.start_date + 'T00:00:00');
       const diffDays = Math.ceil((start - today) / (24 * 60 * 60 * 1000));
       const taskCount = db.prepare('SELECT COUNT(*) as count FROM task_daily_instance WHERE template_id = ? AND instance_date >= ?').get(t.id, t.start_date);
       return { ...t, days_remaining: diffDays, task_count: taskCount.count };
