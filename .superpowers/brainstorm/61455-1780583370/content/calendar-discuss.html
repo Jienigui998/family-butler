@@ -1,0 +1,77 @@
+<h2>📅 排班日历视图</h2>
+<p class="subtitle">我们需要确认排班视图的展示方式</p>
+
+<div class="section">
+  <h3>月视图的格子，你希望显示什么内容？</h3>
+  <div style="margin-top:10px">
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:500px">
+      <!-- 示例A: 图标模式 -->
+      <div style="text-align:center;border:1px solid #e5e7eb;border-radius:6px;padding:6px 2px;background:white">
+        <div style="font-size:10px;color:#a8a29e">4</div>
+        <div style="font-size:10px;margin-top:2px">🍳🧹</div>
+      </div>
+      <div style="text-align:center;border:1px solid #e5e7eb;border-radius:6px;padding:6px 2px;background:white;font-size:10px;color:#a8a29e;display:flex;align-items:center;justify-content:center">A: 图标</div>
+      <!-- 示例B: 数量模式 -->
+      <div style="text-align:center;border:1px solid #e5e7eb;border-radius:6px;padding:6px 2px;background:white">
+        <div style="font-size:10px;color:#a8a29e">4</div>
+        <div style="font-size:9px;color:#f59e0b;margin-top:2px;font-weight:600">3项</div>
+      </div>
+      <div style="text-align:center;border:1px solid #e5e7eb;border-radius:6px;padding:6px 2px;background:white;font-size:10px;color:#a8a29e;display:flex;align-items:center;justify-content:center">B: 数量</div>
+      <!-- 示例C: 缩略列表 -->
+      <div style="text-align:center;border:1px solid #e5e7eb;border-radius:6px;padding:4px 2px;background:white">
+        <div style="font-size:10px;color:#a8a29e">4</div>
+        <div style="font-size:8px;margin-top:1px;background:#fef3c7;border-radius:2px;color:#92400e">🍳做饭</div>
+        <div style="font-size:8px;margin-top:1px;background:#fce7f3;border-radius:2px;color:#be185d">🧹拖地</div>
+      </div>
+      <div style="text-align:center;border:1px solid #e5e7eb;border-radius:6px;padding:6px 2px;background:white;font-size:10px;color:#a8a29e;display:flex;align-items:center;justify-content:center">C: 缩略列表</div>
+    </div>
+    <p style="font-size:11px;color:#a8a29e;margin-top:8px">A=图标 | B=数量 | C=缩略任务列表</p>
+  </div>
+</div>
+
+<div class="section" style="margin-top:16px">
+  <h3>点击某一天，应该发生什么？</h3>
+  <div class="options">
+    <div class="option" data-choice="goto-day" onclick="toggleSelect(this)">
+      <div class="letter">A</div>
+      <div class="content">
+        <h3>跳转到清单打卡的对应日期</h3>
+        <p>比如点击6月10日，自动切换到清单打卡视图并滚动到6月10日</p>
+      </div>
+    </div>
+    <div class="option" data-choice="popup" onclick="toggleSelect(this)">
+      <div class="letter">B</div>
+      <div class="content">
+        <h3>弹出当天的任务列表</h3>
+        <p>在日历上弹出一个浮层，显示当天所有任务和完成状态</p>
+      </div>
+    </div>
+    <div class="option" data-choice="both" onclick="toggleSelect(this)">
+      <div class="letter">C</div>
+      <div class="content">
+        <h3>先弹浮层，浮层里有"查看详情"跳转</h3>
+        <p>弹窗显示当天摘要，底部有按钮跳到清单打卡的对应日期</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:16px">
+  <h3>任务筛选</h3>
+  <div class="options">
+    <div class="option" data-choice="filter-all" onclick="toggleSelect(this)">
+      <div class="letter">A</div>
+      <div class="content">
+        <h3>显示全部任务排班</h3>
+        <p>无需筛选，一眼看完所有家务的排期</p>
+      </div>
+    </div>
+    <div class="option" data-choice="filter-person" onclick="toggleSelect(this)">
+      <div class="letter">B</div>
+      <div class="content">
+        <h3>可按执行人筛选</h3>
+        <p>顶部有筛选器，选择"妈妈"只看妈妈的任务</p>
+      </div>
+    </div>
+  </div>
+</div>

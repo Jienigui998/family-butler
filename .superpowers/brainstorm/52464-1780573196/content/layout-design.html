@@ -1,0 +1,99 @@
+<h2>整体页面布局设计</h2>
+<p class="subtitle">第一版 Web 端的整体结构，你看这个架子对不对？</p>
+
+<div class="section">
+  <h3>页面结构概览</h3>
+  <div style="border:1px solid #334155;border-radius:8px;overflow:hidden;margin-top:12px">
+    <div style="background:#1e293b;padding:10px 16px;border-bottom:1px solid #334155;display:flex;gap:24px;font-size:14px">
+      <span style="color:#60a5fa;font-weight:600">🏠 首页</span>
+      <span style="color:#94a3b8">🧹 家务管理</span>
+      <span style="color:#94a3b8">📋 家庭计划</span>
+      <span style="color:#94a3b8">📅 日历</span>
+      <span style="color:#94a3b8" style="margin-left:auto">👤 我的</span>
+    </div>
+    <div style="display:flex;min-height:200px">
+      <div style="width:40%;background:#0f172a;padding:16px;border-right:1px solid #334155">
+        <div style="font-size:13px;color:#94a3b8;margin-bottom:8px">今日概览</div>
+        <div style="background:#1e293b;border-radius:6px;padding:10px;margin-bottom:8px">
+          <div style="color:#22c55e;font-size:13px">✅ 洗衣服</div>
+          <div style="color:#64748b;font-size:11px">已完成 · 上午 10:00</div>
+        </div>
+        <div style="background:#1e293b;border-radius:6px;padding:10px;margin-bottom:8px">
+          <div style="color:#fbbf24;font-size:13px">⏳ 拖地</div>
+          <div style="color:#64748b;font-size:11px">待完成 · 今天</div>
+        </div>
+        <div style="background:#1e293b;border-radius:6px;padding:10px">
+          <div style="color:#f97316;font-size:13px">⚠️ 距开学还有 87 天</div>
+          <div style="color:#64748b;font-size:11px">还有 5 项未准备</div>
+        </div>
+      </div>
+      <div style="width:60%;padding:16px">
+        <div style="font-size:13px;color:#94a3b8;margin-bottom:8px">本周家务排班</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <div style="background:#1e293b;border-radius:6px;padding:8px 10px;width:calc(33% - 4px);text-align:center">
+            <div style="color:#64748b;font-size:11px">周一</div>
+            <div style="color:#e2e8f0;font-size:12px;margin-top:4px">做饭</div>
+          </div>
+          <div style="background:#1e293b;border-radius:6px;padding:8px 10px;width:calc(33% - 4px);text-align:center">
+            <div style="color:#64748b;font-size:11px">周二</div>
+            <div style="color:#e2e8f0;font-size:12px;margin-top:4px">——</div>
+          </div>
+          <div style="background:#1e293b;border-radius:6px;padding:8px 10px;width:calc(33% - 4px);text-align:center;border:1px solid #22c55e">
+            <div style="color:#64748b;font-size:11px">周三</div>
+            <div style="color:#22c55e;font-size:12px;margin-top:4px">换床单 🔄</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:20px">
+  <h3>5 个核心页面</h3>
+  <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+    <div style="background:#1e293b;border-radius:6px;padding:10px 14px">
+      <span style="color:#60a5fa;font-weight:500">🏠 首页</span>
+      <span style="color:#64748b;margin-left:8px">—— 今日待办总览 + 本周排班概览 + 重要倒计时，一屏看完</span>
+    </div>
+    <div style="background:#1e293b;border-radius:6px;padding:10px 14px">
+      <span style="color:#60a5fa;font-weight:500">🧹 家务管理</span>
+      <span style="color:#64748b;margin-left:8px">—— 清单打卡 / 日历排班 双视图切换</span>
+    </div>
+    <div style="background:#1e293b;border-radius:6px;padding:10px 14px">
+      <span style="color:#60a5fa;font-weight:500">📋 家庭计划</span>
+      <span style="color:#64748b;margin-left:8px">—— 所有计划列表 + 每个计划的详细 checklist</span>
+    </div>
+    <div style="background:#1e293b;border-radius:6px;padding:10px 14px">
+      <span style="color:#60a5fa;font-weight:500">📅 日历</span>
+      <span style="color:#64748b;margin-left:8px">—— 全局日历视图，合并家务排班和计划截止日</span>
+    </div>
+    <div style="background:#1e293b;border-radius:6px;padding:10px 14px">
+      <span style="color:#60a5fa;font-weight:500">👤 设置</span>
+      <span style="color:#64748b;margin-left:8px">—— 家庭成员管理（后续扩展）、主题偏好</span>
+    </div>
+  </div>
+</div>
+
+<div class="options" style="margin-top:20px">
+  <div class="option" data-choice="yes" onclick="toggleSelect(this)">
+    <div class="letter">👍</div>
+    <div class="content">
+      <h3>结构对，继续</h3>
+      <p>整体布局和页面划分符合我的预期</p>
+    </div>
+  </div>
+  <div class="option" data-choice="tweak" onclick="toggleSelect(this)">
+    <div class="letter">🔧</div>
+    <div class="content">
+      <h3>有调整想法</h3>
+      <p>大体可以，但我想修改一些地方</p>
+    </div>
+  </div>
+  <div class="option" data-choice="no" onclick="toggleSelect(this)">
+    <div class="letter">🔄</div>
+    <div class="content">
+      <h3>重新想想</h3>
+      <p>布局或页面的划分需要重新考虑</p>
+    </div>
+  </div>
+</div>

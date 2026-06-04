@@ -1,0 +1,190 @@
+<h2>🧹 清单打卡页 — 细化设计</h2>
+<p class="subtitle">逐天分页 · 日期选择器 · 完整任务卡片 · 任务数据字段</p>
+
+<div class="section">
+  <h3>📋 页面整体布局</h3>
+  <div style="border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;margin-top:8px;background:#f8f4e8">
+
+    <!-- 顶部：日期选择 + 快捷跳转 -->
+    <div style="background:white;border-bottom:1px solid #e5e7eb;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:6px;background:#f5f5f4;border-radius:8px;padding:6px 10px;cursor:pointer">
+        <span style="font-size:13px;color:#57534e;font-weight:500">📅 2026年6月4日</span>
+        <span style="font-size:10px;color:#a8a29e">▾</span>
+      </div>
+      <div style="padding:5px 12px;background:#fbbf24;border-radius:6px;font-size:12px;color:white;font-weight:500;cursor:pointer">回到今天</div>
+      <div style="margin-left:auto;font-size:12px;color:#a8a29e;display:flex;gap:4px">
+        <span style="color:#57534e;font-weight:500;">6月4日</span>
+        <span>—</span>
+        <span>6月13日</span>
+      </div>
+    </div>
+
+    <!-- 内容区：分页打卡列表 -->
+    <div style="padding:12px">
+
+      <!-- Day 1: 6月4日 -->
+      <div style="margin-bottom:14px">
+        <div style="font-size:13px;font-weight:600;color:#92400e;margin-bottom:6px;display:flex;align-items:center;gap:8px">
+          2026年6月4日 周四
+          <span style="font-size:10px;color:#a8a29e;font-weight:400;background:#f5f5f4;border-radius:4px;padding:1px 6px">完成 1/3</span>
+        </div>
+
+        <!-- 任务卡片 1: 已完成 -->
+        <div style="background:#f0fdf4;border-radius:8px;padding:10px 12px;border:1px solid #bbf7d0;margin-bottom:6px">
+          <div style="display:flex;align-items:flex-start;gap:8px">
+            <div style="width:20px;height:20px;background:#10b981;border-radius:5px;display:flex;align-items:center;justify-content:center;color:white;font-size:11px;margin-top:1px;flex-shrink:0">✓</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:14px;font-weight:500;color:#065f46;text-decoration:line-through">拖地</div>
+              <div style="font-size:11px;color:#a8a29e;margin-top:1px;">先扫后拖，用地板清洁液</div>
+              <div style="font-size:11px;color:#a8a29e;margin-top:4px;display:flex;gap:10px;flex-wrap:wrap">
+                <span>🧹 妈妈</span>
+                <span>⏰ 下午</span>
+                <span style="background:#fce7f3;border-radius:4px;padding:1px 6px;color:#be185d">每2天</span>
+                <span style="color:#10b981">✓ 10:30 完成</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 任务卡片 2: 未完成 -->
+        <div style="background:white;border-radius:8px;padding:10px 12px;border:1px solid #e5e7eb;margin-bottom:6px">
+          <div style="display:flex;align-items:flex-start;gap:8px">
+            <div style="width:20px;height:20px;border:2px solid #d4d4d4;border-radius:5px;margin-top:1px;flex-shrink:0;cursor:pointer"></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:14px;font-weight:500;color:#57534e">做晚饭</div>
+              <div style="font-size:11px;color:#a8a29e;margin-top:1px;">三菜一汤，注意少油</div>
+              <div style="font-size:11px;color:#a8a29e;margin-top:4px;display:flex;gap:10px;flex-wrap:wrap">
+                <span>🍳 妈妈</span>
+                <span>⏰ 17:00</span>
+                <span style="background:#fef3c7;border-radius:4px;padding:1px 6px;color:#92400e">每天</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 任务卡片 3: 未完成 -->
+        <div style="background:white;border-radius:8px;padding:10px 12px;border:1px solid #e5e7eb">
+          <div style="display:flex;align-items:flex-start;gap:8px">
+            <div style="width:20px;height:20px;border:2px solid #d4d4d4;border-radius:5px;margin-top:1px;flex-shrink:0;cursor:pointer"></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:14px;font-weight:500;color:#57534e">洗碗</div>
+              <div style="font-size:11px;color:#a8a29e;margin-top:1px;">饭后立即洗，不要积攒</div>
+              <div style="font-size:11px;color:#a8a29e;margin-top:4px;display:flex;gap:10px;flex-wrap:wrap">
+                <span>🍳 爸爸</span>
+                <span>⏰ 19:00</span>
+                <span style="background:#fef3c7;border-radius:4px;padding:1px 6px;color:#92400e">每天</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day 2: 6月5日 -->
+      <div style="margin-bottom:14px">
+        <div style="font-size:13px;font-weight:600;color:#57534e;margin-bottom:6px;display:flex;align-items:center;gap:8px">
+          2026年6月5日 周五
+          <span style="font-size:10px;color:#a8a29e;font-weight:400;background:#f5f5f4;border-radius:4px;padding:1px 6px">完成 0/2</span>
+        </div>
+        <div style="background:white;border-radius:8px;padding:10px 12px;border:1px solid #e5e7eb;margin-bottom:6px">
+          <div style="display:flex;align-items:flex-start;gap:8px">
+            <div style="width:20px;height:20px;border:2px solid #d4d4d4;border-radius:5px;margin-top:1px;flex-shrink:0;cursor:pointer"></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:14px;font-weight:500;color:#57534e">做晚饭</div>
+              <div style="font-size:11px;color:#a8a29e;margin-top:1px;">三菜一汤，注意少油</div>
+              <div style="font-size:11px;color:#a8a29e;margin-top:4px;display:flex;gap:10px;flex-wrap:wrap">
+                <span>🍳 妈妈</span>
+                <span>⏰ 17:00</span>
+                <span style="background:#fef3c7;border-radius:4px;padding:1px 6px;color:#92400e">每天</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="background:white;border-radius:8px;padding:10px 12px;border:1px solid #e5e7eb">
+          <div style="display:flex;align-items:flex-start;gap:8px">
+            <div style="width:20px;height:20px;border:2px solid #d4d4d4;border-radius:5px;margin-top:1px;flex-shrink:0;cursor:pointer"></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:14px;font-weight:500;color:#57534e">洗衣服</div>
+              <div style="font-size:11px;color:#a8a29e;margin-top:1px;">深浅分开，用洗衣袋</div>
+              <div style="font-size:11px;color:#a8a29e;margin-top:4px;display:flex;gap:10px;flex-wrap:wrap">
+                <span>🧺 妈妈</span>
+                <span>⏰ 上午</span>
+                <span style="background:#dbeafe;border-radius:4px;padding:1px 6px;color:#1e40af">每周一三五</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 分页插件 -->
+    <div style="background:white;border-top:1px solid #e5e7eb;padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:12px">
+      <span style="font-size:12px;color:#a8a29e;cursor:pointer">‹ 上一页</span>
+      <div style="display:flex;gap:4px">
+        <span style="width:26px;height:26px;background:#fbbf24;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;color:white;font-weight:500">1</span>
+        <span style="width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#57534e">2</span>
+        <span style="width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#57534e">3</span>
+        <span style="width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#a8a29e">…</span>
+        <span style="width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#57534e">8</span>
+      </div>
+      <span style="font-size:12px;color:#a8a29e;cursor:pointer">下一页 ›</span>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:20px">
+  <h3>📌 任务卡片字段说明</h3>
+  <div style="background:white;border-radius:10px;padding:14px;border:1px solid #e5e7eb">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;gap:12px;font-size:12px;padding:6px 0;border-bottom:1px solid #f5f5f4">
+        <span style="width:100px;color:#92400e;font-weight:500">✅ 勾选框</span>
+        <span style="color:#57534e">已完成为绿色✓，未完成为空心方框☐，点击切换状态</span>
+      </div>
+      <div style="display:flex;gap:12px;font-size:12px;padding:6px 0;border-bottom:1px solid #f5f5f4">
+        <span style="width:100px;color:#92400e;font-weight:500">📌 任务名称</span>
+        <span style="color:#57534e">加粗显示，已完成有删除线</span>
+      </div>
+      <div style="display:flex;gap:12px;font-size:12px;padding:6px 0;border-bottom:1px solid #f5f5f4">
+        <span style="width:100px;color:#92400e;font-weight:500">📝 任务说明</span>
+        <span style="color:#57534e">灰色小字，显示在名称下方，描述任务细节</span>
+      </div>
+      <div style="display:flex;gap:12px;font-size:12px;padding:6px 0;border-bottom:1px solid #f5f5f4">
+        <span style="width:100px;color:#92400e;font-weight:500">👤 执行人</span>
+        <span style="color:#57534e">显示分类图标 + 执行人名称（爸爸/妈妈/女儿）</span>
+      </div>
+      <div style="display:flex;gap:12px;font-size:12px;padding:6px 0;border-bottom:1px solid #f5f5f4">
+        <span style="width:100px;color:#92400e;font-weight:500">⏰ 约定时间</span>
+        <span style="color:#57534e">具体时间（17:00）或时段（下午）</span>
+      </div>
+      <div style="display:flex;gap:12px;font-size:12px;padding:6px 0;border-bottom:1px solid #f5f5f4">
+        <span style="width:100px;color:#92400e;font-weight:500">🔄 日期规则</span>
+        <span style="color:#57534e">彩色标签：每天/每2天/每周一三五/一次性/每月，不同颜色</span>
+      </div>
+      <div style="display:flex;gap:12px;font-size:12px;padding:6px 0">
+        <span style="width:100px;color:#92400e;font-weight:500">🏷️ 分类</span>
+        <span style="color:#57534e">任务前的emoji表示分类（🍳厨房/🧹清洁/🛏️卧室/🧺洗衣）</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="options" style="margin-top:20px">
+  <div class="option" data-choice="love" onclick="toggleSelect(this)">
+    <div class="letter">❤️</div>
+    <div class="content">
+      <h3>很好，就这样</h3>
+    </div>
+  </div>
+  <div class="option" data-choice="close" onclick="toggleSelect(this)">
+    <div class="letter">👍</div>
+    <div class="content">
+      <h3>接近了，微调</h3>
+    </div>
+  </div>
+  <div class="option" data-choice="revise" onclick="toggleSelect(this)">
+    <div class="letter">🔄</div>
+    <div class="content">
+      <h3>还要改</h3>
+    </div>
+  </div>
+</div>

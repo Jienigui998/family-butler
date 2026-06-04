@@ -1,0 +1,162 @@
+<h2>🧹 家务管理页设计</h2>
+<p class="subtitle">双视图：清单打卡模式 · 日历排班模式</p>
+
+<div class="section">
+  <h3>视图切换 — 顶栏标签</h3>
+  <div style="background:white;border-radius:10px;padding:10px;border:1px solid #e5e7eb;display:flex;align-items:center;gap:12px;margin-top:8px">
+    <div style="padding:5px 14px;background:#fbbf24;border-radius:6px;font-size:13px;font-weight:500;color:white">📋 清单</div>
+    <div style="padding:5px 14px;border-radius:6px;font-size:13px;color:#a8a29e">📅 排班</div>
+    <div style="margin-left:auto;font-size:12px;color:#a8a29e">快速筛选：</div>
+    <div style="padding:4px 10px;background:#f5f5f4;border-radius:4px;font-size:11px;color:#57534e">今天</div>
+    <div style="padding:4px 10px;border-radius:4px;font-size:11px;color:#a8a29e">本周</div>
+    <div style="padding:4px 10px;border-radius:4px;font-size:11px;color:#a8a29e">全部</div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>📋 清单打卡视图</h3>
+  <div style="border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;margin-top:8px;background:#f8f4e8">
+    <div style="background:white;padding:10px 14px;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:14px;font-weight:600;color:#57534e">2026年6月4日 周四</span>
+      <span style="font-size:11px;color:#a8a29e">完成 1/4</span>
+    </div>
+    <div style="padding:12px;display:flex;flex-direction:column;gap:8px">
+      <div>
+        <div style="font-size:12px;font-weight:600;color:#92400e;margin-bottom:6px;padding-left:4px">🍳 厨房</div>
+        <div style="display:flex;flex-direction:column;gap:4px;padding-left:8px">
+          <div style="display:flex;align-items:center;gap:8px;background:white;border-radius:8px;padding:8px 10px;border:1px solid #e5e7eb">
+            <div style="width:18px;height:18px;border:2px solid #d4d4d4;border-radius:4px;flex-shrink:0"></div>
+            <div style="flex:1;font-size:13px;color:#57534e">做晚饭</div>
+            <div style="font-size:11px;color:#f97316">⏰ 17:00</div>
+            <span style="background:#fef3c7;border-radius:4px;padding:2px 6px;font-size:10px;color:#92400e">每天</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;background:#f0fdf4;border-radius:8px;padding:8px 10px;border:1px solid #bbf7d0">
+            <div style="width:18px;height:18px;background:#10b981;border-radius:4px;display:flex;align-items:center;justify-content:center;color:white;font-size:10px">✓</div>
+            <div style="flex:1;font-size:13px;color:#065f46;text-decoration:line-through">洗碗</div>
+            <div style="font-size:11px;color:#a8a29e">19:30 ✓</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:600;color:#166534;margin-bottom:6px;padding-left:4px">🧹 清洁</div>
+        <div style="display:flex;flex-direction:column;gap:4px;padding-left:8px">
+          <div style="display:flex;align-items:center;gap:8px;background:white;border-radius:8px;padding:8px 10px;border:1px solid #e5e7eb">
+            <div style="width:18px;height:18px;border:2px solid #d4d4d4;border-radius:4px;flex-shrink:0"></div>
+            <div style="flex:1;font-size:13px;color:#57534e">拖地</div>
+            <div style="font-size:11px;color:#f97316">⏰ 下午</div>
+            <span style="background:#fce7f3;border-radius:4px;padding:2px 6px;font-size:10px;color:#be185d">每2天</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;background:white;border-radius:8px;padding:8px 10px;border:1px solid #e5e7eb">
+            <div style="width:18px;height:18px;border:2px solid #d4d4d4;border-radius:4px;flex-shrink:0"></div>
+            <div style="flex:1;font-size:13px;color:#57534e">洗衣服</div>
+            <span style="background:#dbeafe;border-radius:4px;padding:2px 6px;font-size:10px;color:#1e40af">每周三/六</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:600;color:#1e40af;margin-bottom:6px;padding-left:4px">🛏️ 卧室</div>
+        <div style="display:flex;flex-direction:column;gap:4px;padding-left:8px">
+          <div style="display:flex;align-items:center;gap:8px;background:white;border-radius:8px;padding:8px 10px;border:1px solid #e5e7eb;opacity:0.6">
+            <div style="width:18px;height:18px;border:2px dashed #d4d4d4;border-radius:4px;flex-shrink:0"></div>
+            <div style="flex:1;font-size:13px;color:#d4d4d4">今日无卧室任务</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:20px">
+  <h3>📅 排班视图（日历模式）</h3>
+  <div style="border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;margin-top:8px;background:#f8f4e8">
+    <div style="background:white;padding:10px 14px;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:14px;font-weight:600;color:#57534e">2026年6月</span>
+      <div style="display:flex;gap:8px">
+        <span style="font-size:12px;color:#a8a29e;cursor:pointer">‹ 上月</span>
+        <span style="font-size:12px;color:#57534e;font-weight:500">6月</span>
+        <span style="font-size:12px;color:#a8a29e;cursor:pointer">下月 ›</span>
+      </div>
+    </div>
+    <div style="padding:10px">
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px">
+        <div style="text-align:center;font-size:11px;color:#a8a29e;padding:4px 0">一</div>
+        <div style="text-align:center;font-size:11px;color:#a8a29e;padding:4px 0">二</div>
+        <div style="text-align:center;font-size:11px;color:#a8a29e;padding:4px 0">三</div>
+        <div style="text-align:center;font-size:11px;color:#a8a29e;padding:4px 0">四</div>
+        <div style="text-align:center;font-size:11px;color:#a8a29e;padding:4px 0">五</div>
+        <div style="text-align:center;font-size:11px;color:#a8a29e;padding:4px 0">六</div>
+        <div style="text-align:center;font-size:11px;color:#a8a29e;padding:4px 0">日</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">
+        <div style="text-align:center;padding:4px 2px;border-radius:6px;background:#f5f5f4">
+          <div style="font-size:11px;color:#a8a29e">26</div>
+        </div>
+        <div style="text-align:center;padding:4px 2px;border-radius:6px;background:#f5f5f4">
+          <div style="font-size:11px;color:#a8a29e">27</div>
+        </div>
+        <div style="text-align:center;padding:4px 2px;border-radius:6px;background:#f5f5f4">
+          <div style="font-size:11px;color:#a8a29e">28</div>
+        </div>
+        <div style="text-align:center;padding:4px 2px;border-radius:6px;background:#f5f5f4">
+          <div style="font-size:11px;color:#a8a29e">29</div>
+        </div>
+        <div style="text-align:center;padding:4px 2px;border-radius:6px;background:#f5f5f4">
+          <div style="font-size:11px;color:#a8a29e">30</div>
+        </div>
+        <div style="text-align:center;padding:4px 2px;border-radius:6px;background:#f5f5f4">
+          <div style="font-size:11px;color:#a8a29e">31</div>
+        </div>
+        <div style="text-align:center;padding:4px 2px;border-radius:6px;background:#f5f5f4">
+          <div style="font-size:11px;color:#a8a29e">1</div>
+        </div>
+        <div style="text-align:center;padding:4px 2px;border-radius:6px;background:white;border:1px solid #e5e7eb">
+          <div style="font-size:11px;color:#57534e">2</div>
+        </div>
+        <div style="text-align:center;padding:4px 2px;border-radius:6px;background:white;border:1px solid #e5e7eb">
+          <div style="font-size:11px;color:#57534e">3</div>
+          <div style="background:#fef3c7;border-radius:2px;font-size:8px;color:#92400e;margin-top:1px">🍳</div>
+        </div>
+        <div style="text-align:center;padding:4px 2px;border-radius:6px;background:#fffbeb;border:1px solid #fbbf24">
+          <div style="font-size:11px;font-weight:600;color:#92400e">4</div>
+          <div style="background:#fef3c7;border-radius:2px;font-size:8px;color:#92400e;margin-top:1px">🍳🧹</div>
+        </div>
+        <div style="text-align:center;padding:4px 2px;border-radius:6px;background:white;border:1px solid #e5e7eb">
+          <div style="font-size:11px;color:#57534e">5</div>
+          <div style="background:#fef3c7;border-radius:2px;font-size:8px;color:#92400e;margin-top:1px">🍳</div>
+        </div>
+        <div style="text-align:center;padding:4px 2px;border-radius:6px;background:white;border:1px solid #e5e7eb">
+          <div style="font-size:11px;color:#57534e">6</div>
+        </div>
+        <div style="text-align:center;padding:4px 2px;border-radius:6px;background:white;border:1px solid #e5e7eb">
+          <div style="font-size:11px;color:#57534e">7</div>
+          <div style="background:#fce7f3;border-radius:2px;font-size:8px;color:#be185d;margin-top:1px">🛏️</div>
+        </div>
+        <div style="text-align:center;padding:4px 2px;border-radius:6px;background:#f0fdf4;border:1px solid #bbf7d0">
+          <div style="font-size:11px;color:#166534">8</div>
+          <div style="background:#dcfce7;border-radius:2px;font-size:8px;color:#166534;margin-top:1px">🧼</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="options" style="margin-top:20px">
+  <div class="option" data-choice="love" onclick="toggleSelect(this)">
+    <div class="letter">❤️</div>
+    <div class="content">
+      <h3>很好，可以</h3>
+    </div>
+  </div>
+  <div class="option" data-choice="close" onclick="toggleSelect(this)">
+    <div class="letter">👍</div>
+    <div class="content">
+      <h3>接近了，微调</h3>
+    </div>
+  </div>
+  <div class="option" data-choice="revise" onclick="toggleSelect(this)">
+    <div class="letter">🔄</div>
+    <div class="content">
+      <h3>需要大改</h3>
+    </div>
+  </div>
+</div>
