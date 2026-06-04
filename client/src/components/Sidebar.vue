@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
@@ -19,6 +19,15 @@ function toggleExpand(key: string) {
 function navigate(path: string) {
   router.push(path)
 }
+
+watch(() => route.path, (path) => {
+  if (path.startsWith('/chores/') && !expandedMenus.value.includes('chores')) {
+    expandedMenus.value.push('chores')
+  }
+  if (path.startsWith('/config/') && !expandedMenus.value.includes('config')) {
+    expandedMenus.value.push('config')
+  }
+})
 </script>
 
 <template>

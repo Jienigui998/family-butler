@@ -81,7 +81,8 @@ export function initDB() {
       updated_by_id TEXT,
       updated_by_name TEXT,
       updated_at TEXT DEFAULT (datetime('now','localtime')),
-      FOREIGN KEY (template_id) REFERENCES task_template(id) ON DELETE CASCADE
+      FOREIGN KEY (template_id) REFERENCES task_template(id) ON DELETE CASCADE,
+      UNIQUE(template_id, instance_date)
     );
 
     CREATE INDEX IF NOT EXISTS idx_task_instance_date ON task_daily_instance(instance_date);
