@@ -89,6 +89,22 @@ export function initDB() {
     CREATE INDEX IF NOT EXISTS idx_task_instance_template ON task_daily_instance(template_id);
     CREATE INDEX IF NOT EXISTS idx_task_template_plan ON task_template(plan_id);
     CREATE INDEX IF NOT EXISTS idx_sys_dict_type ON sys_dict(dict_type);
+
+    CREATE TABLE IF NOT EXISTS sys_operation_log (
+      id TEXT PRIMARY KEY,
+      operation_type TEXT NOT NULL,
+      entity_type TEXT NOT NULL,
+      entity_id TEXT,
+      summary TEXT,
+      detail TEXT,
+      result TEXT DEFAULT 'success',
+      user_id TEXT,
+      user_name TEXT,
+      created_at TEXT DEFAULT (datetime('now','localtime'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_oplog_created ON sys_operation_log(created_at);
+    CREATE INDEX IF NOT EXISTS idx_oplog_type ON sys_operation_log(operation_type);
+    CREATE INDEX IF NOT EXISTS idx_oplog_entity ON sys_operation_log(entity_type, entity_id);
   `);
 
   const dictCount = db.prepare('SELECT COUNT(*) as count FROM sys_dict').get();

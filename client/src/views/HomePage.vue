@@ -241,6 +241,7 @@ const emptyDayTexts = ['☀️','🌿','🌸','☕','🎵','🌻','🏡']
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-1.5">
                 <span class="text-sm truncate" :class="task.is_completed ? 'text-emerald-800 line-through' : 'text-[#57534e]'">{{ task.name }}</span>
+                <span v-if="task.is_active != null && task.is_active === 0" class="text-[9px] text-white bg-red-500 rounded px-1 py-0.5 font-medium shrink-0">已停用</span>
                 <span class="text-[10px] text-gray-300">·</span>
                 <span class="text-[10px] text-gray-400 shrink-0">{{ getAssigneeName(task.assignee) }}</span>
               </div>

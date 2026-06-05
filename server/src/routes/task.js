@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import db from '../db.js';
 import { v4 as uuidv4 } from 'uuid';
+import { logOperation } from '../middleware/operation-log.js';
 
 const router = Router();
 
@@ -71,7 +72,12 @@ function regenerateFutureInstances(templateId) {
   const template = db.prepare('SELECT * FROM task_template WHERE id = ?').get(templateId);
   if (!template) return;
   const todayStr = todayLocal();
+  // 删除未来的未完成实例
   db.prepare('DELETE FROM task_daily_instance WHERE template_id = ? AND instance_date > ? AND is_completed = 0').run(templateId, todayStr);
+  // 如果起始日期改晚了，删除起始日期之前的未完成实例
+  if (template.start_date > todayStr) {
+    db.prepare('DELETE FROM task_daily_instance WHERE template_id = ? AND instance_date < ? AND is_completed = 0').run(templateId, template.start_date);
+  }
   if (!template.is_active) return;
   const dates = generateInstanceDates(template);
   const insertInstance = db.prepare('INSERT INTO task_daily_instance (id, template_id, instance_date, created_by_id, created_by_name, updated_by_id, updated_by_name) VALUES (?, ?, ?, ?, ?, ?, ?)');
@@ -111,6 +117,7 @@ router.post('/templates', (req, res) => {
     const insertInstance = db.prepare('INSERT INTO task_daily_instance (id, template_id, instance_date, created_by_id, created_by_name, updated_by_id, updated_by_name) VALUES (?, ?, ?, ?, ?, ?, ?)');
     const insertMany = db.transaction((items) => { for (const date of items) { insertInstance.run(uuidv4(), id, date, req.audit.userId, req.audit.userName, req.audit.userId, req.audit.userName); } });
     insertMany(dates);
+    logOperation({ operationType: 'create', entityType: 'task_template', entityId: id, summary: `创建任务「${name}」`, detail: { schedule_type, schedule_config, start_date, end_date }, audit: req.audit });
     res.json({ data: { id } });
   } catch (err) {
     console.error('创建任务模板失败:', err);
@@ -142,14 +149,18 @@ router.put('/templates/:id', (req, res) => {
     if (changedFields.some(f => req.body[f] !== undefined)) {
       regenerateFutureInstances(req.params.id);
     }
+    logOperation({ operationType: 'update', entityType: 'task_template', entityId: req.params.id, summary: `更新任务「${req.body.name || existing.name}」`, detail: req.body, audit: req.audit });
     res.json({ data: { id: req.params.id } });
   } catch (err) {
-    res.status(500).json({ error: '更新任务模板失败' });
+    console.error('更新任务模板失败:', err);
+    res.status(500).json({ error: '更新任务模板失败: ' + err.message });
   }
 });
 
 router.delete('/templates/:id', (req, res) => {
   try {
+    const existing = db.prepare('SELECT id, name FROM task_template WHERE id = ?').get(req.params.id);
+    if (!existing) return res.status(404).json({ error: '任务不存在' });
     const { keep_history } = req.query;
     const today = todayLocal();
     if (keep_history === 'true') {
@@ -159,8 +170,10 @@ router.delete('/templates/:id', (req, res) => {
       db.prepare('DELETE FROM task_daily_instance WHERE template_id = ?').run(req.params.id);
       db.prepare('DELETE FROM task_template WHERE id = ?').run(req.params.id);
     }
+    logOperation({ operationType: 'delete', entityType: 'task_template', entityId: req.params.id, summary: `删除任务「${existing.name}」`, detail: { keep_history }, audit: req.audit });
     res.json({ data: { id: req.params.id } });
   } catch (err) {
+    console.error('删除任务模板失败:', err);
     res.status(500).json({ error: '删除任务模板失败' });
   }
 });
@@ -172,7 +185,7 @@ router.get('/instances', (req, res) => {
 
     if (date) {
       let activeFilter = status === 'all' ? '' : " AND t.is_active = 1";
-      let q = "SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.is_important, t.plan_id, t.is_active FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date = ?" + activeFilter;
+      let q = "SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.schedule_config, t.is_important, t.plan_id, t.is_active FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date = ?" + activeFilter;
       if (status === 'pending') q += " AND i.is_completed = 0";
       q += " ORDER BY t.preferred_time";
       const instances = db.prepare(q).all(date);
@@ -186,7 +199,7 @@ router.get('/instances', (req, res) => {
     let activeFilter = status === 'all' ? '' : ' AND t.is_active = 1';
     let countSql = "SELECT COUNT(*) as total FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date >= ?" + activeFilter + whereExtra;
     const { total } = db.prepare(countSql).get(todayStr);
-    let dataSql = "SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.is_important, t.plan_id, t.is_active FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date >= ?" + activeFilter + whereExtra + " ORDER BY i.instance_date, t.preferred_time LIMIT ? OFFSET ?";
+    let dataSql = "SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.schedule_config, t.is_important, t.plan_id, t.is_active FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date >= ?" + activeFilter + whereExtra + " ORDER BY i.instance_date, t.preferred_time LIMIT ? OFFSET ?";
     const instances = db.prepare(dataSql).all(todayStr, Number(page_size), Number(offset));
 
     // 查询每日期真实的完成统计
@@ -215,7 +228,7 @@ router.get('/overdue', (req, res) => {
     const todayStr = todayLocal();
 
     if (date) {
-      const instances = db.prepare("SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.is_important, t.plan_id FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date = ? AND t.is_active = 1 ORDER BY t.preferred_time").all(date);
+      const instances = db.prepare("SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.schedule_config, t.is_important, t.plan_id FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date = ? AND t.is_active = 1 ORDER BY t.preferred_time").all(date);
       return res.json({ data: instances, date_mode: true, date });
     }
 
@@ -242,7 +255,7 @@ router.get('/overdue', (req, res) => {
     if (overdueDates.length > 0) {
       const dateList = overdueDates.map(r => r.instance_date);
       const placeholders = dateList.map(() => '?').join(',');
-      instances = db.prepare(`SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.is_important, t.plan_id FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date IN (${placeholders}) AND t.is_active = 1 ORDER BY i.instance_date DESC, t.preferred_time`).all(...dateList);
+      instances = db.prepare(`SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.schedule_config, t.is_important, t.plan_id FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date IN (${placeholders}) AND t.is_active = 1 ORDER BY i.instance_date DESC, t.preferred_time`).all(...dateList);
     }
 
     const hasEarlier = db.prepare("SELECT COUNT(DISTINCT i.instance_date) as c FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date < ? AND t.is_active = 1 AND i.is_completed = 0").get(startStr);
@@ -260,6 +273,7 @@ router.patch('/instances/:id/toggle', (req, res) => {
     const newCompleted = inst.is_completed ? 0 : 1;
     const completedAt = newCompleted ? new Date().toISOString() : null;
     db.prepare('UPDATE task_daily_instance SET is_completed = ?, completed_at = ?, updated_by_id = ?, updated_by_name = ?, updated_at = datetime(\'now\',\'localtime\') WHERE id = ?').run(newCompleted, completedAt, req.audit.userId, req.audit.userName, req.params.id);
+    logOperation({ operationType: 'update', entityType: 'task_daily_instance', entityId: req.params.id, summary: `${newCompleted ? '完成' : '取消完成'}实例「${inst.id}」`, detail: { template_id: inst.template_id, instance_date: inst.instance_date, new_completed: newCompleted }, audit: req.audit });
     res.json({ data: { id: req.params.id, is_completed: newCompleted, completed_at: completedAt } });
   } catch (err) {
     res.status(500).json({ error: '切换打卡状态失败' });
@@ -281,7 +295,7 @@ router.get('/calendar', (req, res) => {
     const monthStart = year + '-' + String(month).padStart(2, '0') + '-01';
     const monthEndDate = new Date(year, month, 0).getDate();
     const monthEnd = year + '-' + String(month).padStart(2, '0') + '-' + monthEndDate;
-    let query = 'SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.is_important, t.plan_id FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date BETWEEN ? AND ? AND t.is_active = 1';
+    let query = 'SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.schedule_config, t.is_important, t.plan_id FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date BETWEEN ? AND ? AND t.is_active = 1';
     const params = [monthStart, monthEnd];
     if (assignee && assignee !== 'all') {
       query += ' AND t.assignee = ?';
@@ -298,7 +312,7 @@ router.get('/calendar', (req, res) => {
 router.get('/today-summary', (req, res) => {
   try {
     const todayStr = todayLocal();
-    const tasks = db.prepare("SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.is_important, t.plan_id FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date = ? AND t.is_active = 1 ORDER BY t.preferred_time").all(todayStr);
+    const tasks = db.prepare("SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.schedule_config, t.is_important, t.plan_id, t.is_active FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date = ? ORDER BY t.preferred_time").all(todayStr);
     const total = tasks.length;
     const done = tasks.filter(t => t.is_completed).length;
     res.json({ data: { tasks, total, done } });

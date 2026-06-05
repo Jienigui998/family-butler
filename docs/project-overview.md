@@ -43,7 +43,9 @@
 ├── client/                          # 前端
 │   ├── src/
 │   │   ├── api/
-│   │   │   └── index.ts             # axios 封装（认证头、日期工具函数）
+│   │   │   └── index.ts             # fetch 封装（认证头、日期工具函数）
+│   │   ├── utils/
+│   │   │   └── schedule-label.ts    # 日程标签中文格式化（每周一三五等）
 │   │   ├── components/
 │   │   │   ├── CreateDrawer.vue     # 创建/编辑任务抽屉
 │   │   │   ├── FAB.vue              # 首页悬浮创建按钮
@@ -80,7 +82,8 @@
 │   │   │   └── plan.js              # 家庭计划 CRUD + 实例查询
 │   │   ├── middleware/
 │   │   │   └── audit.js             # 审计中间件（X-User-Id/Name）
-│   │   ├── db.js                    # SQLite 数据库初始化
+│   │   ├── operation-log.js         # 操作日志写入工具函数
+│   │   ├── db.js                    # SQLite 数据库初始化（含6张表）
 │   │   ├── index.js                 # 服务入口（Express）
 │   │   ├── seed-data.mjs            # 测试数据生成脚本
 │   │   ├── cleanup-db.mjs           # 数据库清理脚本
@@ -217,6 +220,20 @@
 | dict_name | TEXT | 字典名称（中文） |
 | sort_order | INT | 排序 |
 | is_enabled | INT | 启用状态 |
+
+### sys_operation_log（操作日志）
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| id | TEXT PK | UUID |
+| operation_type | TEXT | 操作类型（create/update/delete） |
+| entity_type | TEXT | 实体类型（task_template/task_daily_instance） |
+| entity_id | TEXT | 实体ID |
+| summary | TEXT | 操作摘要 |
+| detail | TEXT | 详细内容（JSON） |
+| result | TEXT | 结果（success/failure） |
+| user_id | TEXT | 操作人ID |
+| user_name | TEXT | 操作人名称 |
+| created_at | TEXT | 时间戳 |
 
 ---
 

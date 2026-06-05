@@ -10,6 +10,9 @@
 
 | 日期 | Commit Hash | 分支 | 描述 |
 |------|------------|------|------|
+| 2026-06-05 | `1a57ed1` | master | fix: make disabled badge red and visible |
+| 2026-06-05 | `ec09284` | master | feat: schedule type config UI in create task drawer |
+| 2026-06-05 | `5bcd216` | master | docs: add project-overview, git-backup-record, update optimization-record |
 | 2026-06-05 | `607453e` | master | feat: milestone v0.2 — complete optimization set |
 | 2026-06-05 | `89fcd38` | master | fix: timezone bug in date generation and add API tests |
 | 2026-06-05 | `42064a5` | master | fix: home calendar real data, task edit, pagination, toggle |

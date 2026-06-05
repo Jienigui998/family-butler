@@ -30,6 +30,7 @@ export interface DailyInstance {
   category: string
   preferred_time: string
   schedule_type: string
+  schedule_config?: string
   is_important: number
   plan_id: string | null
   is_active?: number

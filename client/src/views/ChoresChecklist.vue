@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { useTaskStore, type DailyInstance } from '../stores/task'
 import { useDictStore } from '../stores/dict'
 import CreateDrawer from '../components/CreateDrawer.vue'
+import { formatScheduleLabel } from '../utils/schedule-label'
 
 const route = useRoute()
 const taskStore = useTaskStore()
@@ -40,11 +41,6 @@ function getCategoryLabel(cat: string): string {
 function getAssigneeLabel(ass: string): string {
   const found = dictStore.assignees.find(a => a.dict_id === ass)
   return found ? found.dict_name : ass
-}
-
-function getScheduleLabel(type: string): string {
-  const map: Record<string, string> = { daily: '每天', weekly_n: '每N天', weekly_days: '每周几天', once: '一次', monthly: '每月' }
-  return map[type] || type
 }
 
 const weekDayNames = ['日','一','二','三','四','五','六']
@@ -167,7 +163,7 @@ onMounted(async () => {
                   <div class="text-[11px] text-gray-400 mt-1 flex gap-2 flex-wrap">
                     <span>{{ getAssigneeLabel(inst.assignee) }}</span>
                     <span>⏰ {{ inst.preferred_time }}</span>
-                    <span class="bg-amber-50 rounded px-1.5 py-0.5 text-amber-700">{{ getScheduleLabel(inst.schedule_type) }} · {{ getCategoryLabel(inst.category) }}</span>
+                    <span class="bg-amber-50 rounded px-1.5 py-0.5 text-amber-700">{{ formatScheduleLabel(inst.schedule_type, inst.schedule_config) }} · {{ getCategoryLabel(inst.category) }}</span>
                     <span v-if="inst.is_active != null && inst.is_active === 0" class="text-[10px] text-white bg-red-500 rounded px-1.5 py-0.5 font-medium">已停用</span>
                     <span v-if="inst.is_completed && inst.completed_at" class="text-emerald-600">✓ {{ formatCompletedTime(inst.completed_at) }} 完成</span>
                   </div>
