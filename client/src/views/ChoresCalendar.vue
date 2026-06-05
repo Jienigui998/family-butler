@@ -110,7 +110,7 @@ onMounted(async () => {
           </div>
           <div class="flex-1 flex flex-col gap-0.5 mt-1">
             <template v-if="instancesByDate[getDateStr(day)]?.length">
-              <div v-for="inst in instancesByDate[getDateStr(day)].slice(0, 3)" :key="inst.id" class="text-[9px] rounded px-1 py-0.5 truncate" :class="inst.is_important ? 'bg-red-100 text-red-800 font-medium' : (categoryTagColors[inst.category] || 'bg-gray-50 text-gray-600')">{{ inst.name }}</div>
+              <div v-for="inst in instancesByDate[getDateStr(day)].slice(0, 3)" :key="inst.id" class="text-[9px] rounded px-1 py-0.5 truncate" :class="inst.is_completed ? 'bg-emerald-100 text-emerald-600 line-through' : (inst.is_important ? 'bg-red-100 text-red-800 font-medium' : (categoryTagColors[inst.category] || 'bg-gray-50 text-gray-600'))">{{ inst.is_completed ? '✓ ' : '' }}{{ inst.name }}</div>
               <div v-if="instancesByDate[getDateStr(day)].length > 3" class="text-[8px] text-gray-400">+{{ instancesByDate[getDateStr(day)].length - 3 }} 更多</div>
             </template>
             <div v-else class="flex-1 flex flex-col items-center justify-center opacity-35">

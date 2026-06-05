@@ -310,7 +310,7 @@ const emptyDayTexts = ['☀️','🌿','🌸','☕','🎵','🌻','🏡']
             </div>
             <div class="flex-1 flex flex-col gap-0.5 mt-0.5">
               <template v-if="getTasksForDate(d).length">
-                <div v-for="t in getTasksForDate(d).slice(0, 2)" :key="t.id" class="text-[9px] rounded px-1 py-0.5 truncate" :class="t.is_important ? 'bg-red-100 text-red-800 font-medium' : ((categoryTagColors[t.category] || 'text-gray-500 bg-gray-50') + ' border border-gray-100')">{{ t.name }}</div>
+                <div v-for="t in getTasksForDate(d).slice(0, 2)" :key="t.id" class="text-[9px] rounded px-1 py-0.5 truncate" :class="t.is_completed ? 'bg-emerald-100 text-emerald-600 line-through' : (t.is_important ? 'bg-red-100 text-red-800 font-medium' : ((categoryTagColors[t.category] || 'text-gray-500 bg-gray-50') + ' border border-gray-100'))">{{ t.is_completed ? '✓ ' : '' }}{{ t.name }}</div>
                 <div v-if="getTasksForDate(d).length > 2" class="text-[8px] text-gray-400">+{{ getTasksForDate(d).length - 2 }} 更多</div>
               </template>
               <div v-else class="flex-1 flex flex-col items-center justify-center opacity-30">
@@ -333,7 +333,7 @@ const emptyDayTexts = ['☀️','🌿','🌸','☕','🎵','🌻','🏡']
             </div>
             <div class="flex-1 flex flex-col gap-0.5 mt-0.5">
               <template v-if="getTasksForDate(cell.date).length">
-                <div v-for="t in getTasksForDate(cell.date).slice(0, 2)" :key="t.id" class="text-[9px] rounded px-1 py-0.5 truncate" :class="t.is_important ? 'bg-red-100 text-red-800 font-medium' : ((categoryTagColors[t.category] || 'text-gray-500 bg-gray-50') + ' border border-gray-100')">{{ t.name }}</div>
+                <div v-for="t in getTasksForDate(cell.date).slice(0, 2)" :key="t.id" class="text-[9px] rounded px-1 py-0.5 truncate" :class="t.is_completed ? 'bg-emerald-100 text-emerald-600 line-through' : (t.is_important ? 'bg-red-100 text-red-800 font-medium' : ((categoryTagColors[t.category] || 'text-gray-500 bg-gray-50') + ' border border-gray-100'))">{{ t.is_completed ? '✓ ' : '' }}{{ t.name }}</div>
                 <div v-if="getTasksForDate(cell.date).length > 2" class="text-[8px] text-gray-400">+{{ getTasksForDate(cell.date).length - 2 }} 更多</div>
               </template>
               <div v-else-if="isCurrentMonth(cell.date)" class="flex-1 flex flex-col items-center justify-center opacity-30">
