@@ -236,7 +236,6 @@ const emptyDayTexts = ['☀️','🌿','🌸','☕','🎵','🌻','🏡']
           <span class="text-[10px] opacity-80">天</span>
           <span class="text-[10px] opacity-75 ml-auto" v-if="item.start_date">{{ formatDateShort(item.start_date) }}</span>
         </div>
-        <div class="text-[10px] opacity-70 mt-0.5">{{ item.task_count }}项待办</div>
       </div>
     </div>
 
