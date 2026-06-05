@@ -33,6 +33,7 @@
 ### 开发工具
 - Node.js (ESM, `"type": "module"`)
 - Vite 代理 `/api` → `localhost:3001`
+- 双数据库模式：`DB_MODE` 环境变量切换（默认生产）
 
 ---
 
@@ -262,6 +263,46 @@
 
 ## 八、本地开发
 
+### 数据库模式
+
+系统支持双数据库模式，通过 `DB_MODE` 环境变量切换：
+
+| 模式 | 环境变量 | 数据库文件 | 用途 |
+|------|---------|-----------|------|
+| **生产** | `DB_MODE=production`（默认） | `data/family-butler.db` | 正式使用 |
+| **测试** | `DB_MODE=test` | `data/test-family-butler.db` | Bug修复验证 |
+
+```bash
+# 启动生产服务器（日常使用）
+cd server
+npm run dev          # 或 npm start
+
+# 启动测试服务器（Bug修复验证）
+cd server
+npm run dev:test     # 或 npm run start:test
+
+# 生成测试数据（仅限测试库）
+cd server
+npm run seed         # 等价于 DB_MODE=test node src/seed-data.mjs
+
+# 清理测试数据
+cd server
+npm run clean
+
+# 重置测试数据（清理+重新生成）
+cd server
+npm run reset
+
+# 运行测试
+cd server
+npm test
+```
+
+> ⚠️ `seed`、`clean`、`reset` 脚本内部做了安全检查，拒绝在生产数据库上执行。
+> 前后端通过同一个 http://localhost:3001 通信，只需切换后端启动命令即可切换数据库。
+
+### 启动方式
+
 ```bash
 # 启动后端
 cd server
@@ -270,14 +311,6 @@ npm start          # 或 npm run dev（watch模式）
 # 启动前端（需后端已启动）
 cd client
 npm run dev        # Vite dev server → http://localhost:5173
-
-# 生成测试数据
-cd server
-node src/seed-data.mjs
-
-# 运行后端测试
-cd server
-npm test
 
 # Git 备份参考
 cd 每天-project

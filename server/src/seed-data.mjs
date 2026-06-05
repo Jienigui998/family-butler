@@ -1,7 +1,18 @@
 import db from './db.js';
+import { initDB } from './db.js';
 import { v4 as uuidv4 } from 'uuid';
 
-console.log('🌱 开始生成测试数据...\n');
+if (process.env.DB_MODE !== 'test') {
+  console.error('❌ 禁止在生产数据库上执行种子数据脚本！');
+  console.error('   请使用 DB_MODE=test 环境变量切换到测试数据库后再执行。');
+  console.error('   命令: DB_MODE=test node src/seed-data.mjs');
+  process.exit(1);
+}
+
+// 先建表（测试库可能是新的）
+initDB();
+
+console.log('🌱 [测试数据库] 开始生成测试数据...\n');
 
 // 先清理旧数据
 db.prepare('DELETE FROM task_daily_instance').run();

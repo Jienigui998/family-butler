@@ -4,7 +4,9 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const dbPath = path.join(__dirname, '../../data/family-butler.db');
+const mode = process.env.DB_MODE === 'test' ? 'test' : 'production';
+const dbFileName = mode === 'test' ? 'test-family-butler.db' : 'family-butler.db';
+const dbPath = path.join(__dirname, '../../data', dbFileName);
 
 import fs from 'fs';
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });
@@ -12,6 +14,8 @@ fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 const db = new Database(dbPath);
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
+
+export { mode as dbMode };
 
 export function initDB() {
   db.exec(`

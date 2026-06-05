@@ -6,6 +6,7 @@ import routes from './routes/index.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+const dbMode = process.env.DB_MODE === 'test' ? '🧪 TEST' : '🏭 PRODUCTION';
 
 app.use(cors());
 app.use(express.json());
@@ -21,5 +22,5 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+  console.log(`[${dbMode}] Server running on http://localhost:${PORT}`);
 });

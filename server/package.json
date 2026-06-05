@@ -5,6 +5,11 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
+    "dev:test": "DB_MODE=test node --watch src/index.js",
+    "start:test": "DB_MODE=test node src/index.js",
+    "seed": "DB_MODE=test node src/seed-data.mjs",
+    "clean": "DB_MODE=test node src/cleanup-db.mjs",
+    "reset": "npm run clean && npm run seed",
     "test": "node --test src/test-api.mjs"
   },
   "dependencies": {
