@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>设计效果预览 V2 — 重要标记 & 倒计时日期展示</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; background: #f8f4e8; padding: 32px; color: #57534e; }
+  h2 { margin: 32px 0 16px; font-size: 18px; color: #57534e; border-bottom: 2px solid #fbbf24; padding-bottom: 8px; }
+  h3 { margin: 20px 0 10px; font-size: 14px; color: #92400e; }
+  .row { display: flex; gap: 32px; flex-wrap: wrap; }
+  .col { flex: 1; min-width: 300px; }
+  .card { background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  .tag { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #fffbeb; color: #d97706; }
+  .compare { display: flex; gap: 24px; flex-wrap: wrap; }
+  .compare > div { flex: 1; min-width: 280px; background: white; border-radius: 12px; padding: 16px; border: 1px solid #e5e7eb; }
+  .compare .label { font-size: 11px; color: #9ca3af; margin-bottom: 12px; text-align: center; background: #f3f4f6; border-radius: 6px; padding: 4px; }
+  .item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid #f3f4f6; }
+  .item:last-child { border-bottom: none; }
+  .checkbox { width: 18px; height: 18px; border: 2px solid #d1d5db; border-radius: 4px; flex-shrink: 0; margin-top: 2px; }
+  .info { flex: 1; min-width: 0; }
+  .name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .name { font-size: 14px; font-weight: 500; }
+  .assignee { font-size: 10px; color: #9ca3af; }
+  .meta { font-size: 11px; color: #9ca3af; margin-top: 4px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ★ 重要标记（红色，放在待办名称前） */
+  .imp-badge { display: inline-flex; align-items: center; gap: 2px; font-size: 10px; color: #fff; background: #ef4444; padding: 1px 6px; border-radius: 4px; font-weight: 600; line-height: 1.4; }
+
+  /* 倒计时卡片 */
+  .countdown-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cd-card { flex: 1; min-width: 120px; border-radius: 12px; padding: 12px; color: white; }
+  .cd-card .cd-label { font-size: 10px; opacity: 0.85; }
+  .cd-card .cd-name { font-size: 13px; font-weight: 700; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* 天数 + 日期 放在同一行 */
+  .cd-number-row { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+  .cd-number { font-size: 24px; font-weight: 700; line-height: 1.2; }
+  .cd-unit { font-size: 10px; opacity: 0.8; margin-left: 2px; }
+  .cd-date { font-size: 10px; opacity: 0.75; white-space: nowrap; }
+  .cd-task-count { font-size: 10px; opacity: 0.7; margin-top: 2px; }
+
+  .grad-0 { background: linear-gradient(135deg, #fbbf24, #fb923c); }
+  .grad-1 { background: linear-gradient(135deg, #2dd4bf, #14b8a6); }
+  .grad-2 { background: linear-gradient(135deg, #a78bfa, #8b5cf6); }
+  .grad-3 { background: linear-gradient(135deg, #f472b6, #ec4899); }
+  .grad-4 { background: linear-gradient(135deg, #60a5fa, #3b82f6); }
+
+  .badge-new { display: inline-block; font-size: 9px; background: #10b981; color: white; padding: 1px 5px; border-radius: 3px; margin-left: 8px; vertical-align: middle; }
+</style>
+</head>
+<body>
+
+<h1>🎨 设计效果预览 V2</h1>
+<p style="color:#78716c;margin-top:4px;">已根据反馈调整：① 重要标记改为**红色**，放在名称前 ② 截止日期和天数放在**同一行**</p>
+
+<!-- ====== 改进1：重要待办的突出标记 ====== -->
+<h2>📌 改进一：重要待办突出标记 <span class="badge-new">V2</span></h2>
+<p style="color:#78716c;margin-bottom:16px;font-size:13px;">重要任务名称前加 <strong>红色「重要」标记</strong>，名称加粗+深褐色。非重要任务不变。</p>
+
+<div class="row" style="gap:24px;">
+  <!-- 清单打卡页效果 -->
+  <div class="card" style="flex:1;min-width:300px;">
+    <div style="font-size:11px;color:#9ca3af;margin-bottom:8px;text-align:center;">🔴 当前效果</div>
+    <div class="item">
+      <div class="checkbox"></div>
+      <div class="info">
+        <div class="name-row"><span class="name">检查作业</span><span class="assignee">👩 妈妈</span></div>
+        <div class="meta"><span>⏰ 19:00</span><span class="tag">每天</span></div>
+      </div>
+    </div>
+    <div class="item">
+      <div class="checkbox"></div>
+      <div class="info">
+        <div class="name-row"><span class="name">大扫除</span><span class="assignee">👩 妈妈</span></div>
+        <div class="meta"><span>⏰ 14:00</span><span class="tag">每2周</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="flex:1;min-width:300px;">
+    <div style="font-size:11px;color:#9ca3af;margin-bottom:8px;text-align:center;">✅ 改进效果</div>
+    <div class="item">
+      <div class="checkbox" style="border-color:#ef4444;"></div>
+      <div class="info">
+        <div class="name-row">
+          <span class="imp-badge">重要</span>
+          <span class="name" style="color:#991b1b;font-weight:600;">检查作业</span>
+          <span class="assignee">👩 妈妈</span>
+        </div>
+        <div class="meta"><span>⏰ 19:00</span><span class="tag" style="background:#fef2f2;color:#991b1b;">每天</span></div>
+      </div>
+    </div>
+    <div class="item">
+      <div class="checkbox"></div>
+      <div class="info">
+        <div class="name-row"><span class="name">大扫除</span><span class="assignee">👩 妈妈</span></div>
+        <div class="meta"><span>⏰ 14:00</span><span class="tag">每2周</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 改进2：倒计时卡片增加完成日期 ====== -->
+<h2>📌 改进二：倒计时卡片显示目标日期 <span class="badge-new">V2</span></h2>
+<p style="color:#78716c;margin-bottom:16px;font-size:13px;">天数右侧增加截止日期，两者放在同一行，不额外占用纵向空间。</p>
+
+<div class="row" style="gap:24px;">
+  <!-- 当前效果 -->
+  <div class="card" style="flex:1;min-width:300px;">
+    <div style="font-size:11px;color:#9ca3af;margin-bottom:12px;text-align:center;">🔴 当前效果</div>
+    <div class="countdown-row">
+      <div class="cd-card grad-0">
+        <div class="cd-label">⏰ 倒计时</div>
+        <div class="cd-name">入学资料给妈妈</div>
+        <div class="cd-number-row"><span class="cd-number">2<span class="cd-unit">天</span></span></div>
+        <div class="cd-task-count">1项待办</div>
+      </div>
+      <div class="cd-card grad-1">
+        <div class="cd-label">⏰ 倒计时</div>
+        <div class="cd-name">入学资料复印</div>
+        <div class="cd-number-row"><span class="cd-number">3<span class="cd-unit">天</span></span></div>
+        <div class="cd-task-count">1项待办</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 改进后效果 -->
+  <div class="card" style="flex:1;min-width:300px;">
+    <div style="font-size:11px;color:#9ca3af;margin-bottom:12px;text-align:center;">✅ 改进效果</div>
+    <div class="countdown-row">
+      <div class="cd-card grad-0">
+        <div class="cd-label">⏰ 倒计时</div>
+        <div class="cd-name">入学资料给妈妈</div>
+        <div class="cd-number-row">
+          <span class="cd-number">2<span class="cd-unit">天</span></span>
+          <span class="cd-date">📅 6月7日</span>
+        </div>
+        <div class="cd-task-count">1项待办</div>
+      </div>
+      <div class="cd-card grad-1">
+        <div class="cd-label">⏰ 倒计时</div>
+        <div class="cd-name">入学资料复印</div>
+        <div class="cd-number-row">
+          <span class="cd-number">3<span class="cd-unit">天</span></span>
+          <span class="cd-date">📅 6月8日</span>
+        </div>
+        <div class="cd-task-count">1项待办</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p style="margin-top:12px;font-size:13px;color:#78716c;">
+  📅 日期显示规则：今天=「📅 今天」，未来=「📅 M月D日」，已过期=「📅 M月D日 已过期」
+</p>
+
+</body>
+</html>

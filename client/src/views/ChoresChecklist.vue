@@ -154,11 +154,14 @@ onMounted(async () => {
         </div>
         <div v-for="inst in groupedByDate[dateStr]" :key="inst.id" class="rounded-lg p-2.5 mb-1.5 border" :class="inst.is_completed ? 'bg-green-50 border-green-200' : 'bg-white border-gray-200'">
           <div class="flex items-start gap-2">
-            <div class="w-5 h-5 rounded flex items-center justify-center shrink-0 cursor-pointer mt-0.5" :class="inst.is_completed ? 'bg-emerald-500 text-white text-[11px]' : 'border-2 border-gray-300'" @click="toggleComplete(inst)">{{ inst.is_completed ? '✓' : '' }}</div>
+            <div class="w-5 h-5 rounded flex items-center justify-center shrink-0 cursor-pointer mt-0.5" :class="inst.is_completed ? 'bg-emerald-500 text-white text-[11px]' : (inst.is_important ? 'border-2 border-red-400' : 'border-2 border-gray-300')" @click="toggleComplete(inst)">{{ inst.is_completed ? '✓' : '' }}</div>
             <div class="flex-1 min-w-0">
               <div class="flex justify-between items-start">
                 <div>
-                  <div class="text-sm font-medium" :class="inst.is_completed ? 'text-emerald-800 line-through' : 'text-[#57534e]'">{{ inst.name }}</div>
+                  <div class="flex items-center gap-1.5">
+                    <span v-if="inst.is_important && !inst.is_completed" class="text-[10px] text-white bg-red-500 rounded px-1.5 py-0.5 font-medium shrink-0 leading-tight">重要</span>
+                    <span class="text-sm font-medium" :class="inst.is_completed ? 'text-emerald-800 line-through' : (inst.is_important ? 'text-red-800 font-semibold' : 'text-[#57534e]')">{{ inst.name }}</span>
+                  </div>
                   <div v-if="inst.description" class="text-[11px] text-gray-400 mt-0.5">{{ inst.description }}</div>
                   <div class="text-[11px] text-gray-400 mt-1 flex gap-2 flex-wrap">
                     <span>{{ getAssigneeLabel(inst.assignee) }}</span>

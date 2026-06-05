@@ -151,6 +151,16 @@ function getAssigneeName(assigneeId: string): string {
   return found ? found.dict_name : assigneeId
 }
 
+function formatDateShort(dateStr: string): string {
+  const d = new Date(dateStr + 'T00:00:00')
+  const now = new Date()
+  now.setHours(0, 0, 0, 0)
+  const diffDays = Math.ceil((d.getTime() - now.getTime()) / 86400000)
+  if (diffDays === 0) return '📅 今天'
+  if (diffDays < 0) return `📅 ${d.getMonth()+1}月${d.getDate()}日 已过期`
+  return `📅 ${d.getMonth()+1}月${d.getDate()}日`
+}
+
 function clickDate(dateStr: string) {
   router.push(`/chores/checklist?date=${dateStr}`)
 }
@@ -221,9 +231,10 @@ const emptyDayTexts = ['☀️','🌿','🌸','☕','🎵','🌻','🏡']
       <div v-for="(item, idx) in taskStore.importantItems.slice(0, 5)" :key="item.id" class="flex-1 rounded-xl p-3 text-white min-w-0" :style="{ background: cardGradients[idx % 5] }">
         <div class="text-[10px] opacity-85">⏰ 倒计时</div>
         <div class="text-sm font-bold mt-1 truncate">{{ item.name }}</div>
-        <div class="flex items-baseline gap-0.5 mt-1.5">
+        <div class="flex items-baseline gap-2 mt-1.5">
           <span class="text-2xl font-bold leading-none">{{ Math.max(0, item.days_remaining) }}</span>
           <span class="text-[10px] opacity-80">天</span>
+          <span class="text-[10px] opacity-75 ml-auto" v-if="item.start_date">{{ formatDateShort(item.start_date) }}</span>
         </div>
         <div class="text-[10px] opacity-70 mt-0.5">{{ item.task_count }}项待办</div>
       </div>
@@ -240,7 +251,8 @@ const emptyDayTexts = ['☀️','🌿','🌸','☕','🎵','🌻','🏡']
             <div class="w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 cursor-pointer" :class="task.is_completed ? 'bg-emerald-500 text-white text-[8px]' : 'border-2 border-amber-400'" @click="toggleTodayTask(task)">{{ task.is_completed ? '✓' : '' }}</div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-1.5">
-                <span class="text-sm truncate" :class="task.is_completed ? 'text-emerald-800 line-through' : 'text-[#57534e]'">{{ task.name }}</span>
+                <span class="text-sm truncate" :class="[task.is_completed ? 'text-emerald-800 line-through' : 'text-[#57534e]', task.is_important && !task.is_completed ? 'text-red-800 font-semibold' : '']">{{ task.name }}</span>
+                <span v-if="task.is_important && !task.is_completed" class="text-[9px] text-white bg-red-500 rounded px-1 py-0.5 font-medium shrink-0 leading-tight">重要</span>
                 <span v-if="task.is_active != null && task.is_active === 0" class="text-[9px] text-white bg-red-500 rounded px-1 py-0.5 font-medium shrink-0">已停用</span>
                 <span class="text-[10px] text-gray-300">·</span>
                 <span class="text-[10px] text-gray-400 shrink-0">{{ getAssigneeName(task.assignee) }}</span>
