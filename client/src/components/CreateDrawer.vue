@@ -202,7 +202,7 @@ async function saveTask() {
         <div>
           <div class="text-[11px] text-gray-400 font-medium mb-1">日期规则 <span class="text-red-500">*</span></div>
           <div class="flex gap-1 flex-wrap mb-2">
-            <span v-for="opt in [{k:'daily',l:'每天'},{k:'weekly_n',l:'每N天'},{k:'weekly_days',l:'每周几天'},{k:'once',l:'一次性'},{k:'monthly',l:'每月'}]" :key="opt.k" class="px-2.5 py-1 rounded-md text-xs cursor-pointer" :class="form.schedule_type === opt.k ? 'bg-amber-400 text-white font-medium' : 'bg-gray-100 text-gray-400'" @click="setScheduleType(opt.k)">{{ opt.l }}</span>
+            <span v-for="opt in [{k:'daily',l:'每天'},{k:'weekly_n',l:'每N周'},{k:'weekly_days',l:'每周几天'},{k:'once',l:'一次性'},{k:'monthly',l:'每月'}]" :key="opt.k" class="px-2.5 py-1 rounded-md text-xs cursor-pointer" :class="form.schedule_type === opt.k ? 'bg-amber-400 text-white font-medium' : 'bg-gray-100 text-gray-400'" @click="setScheduleType(opt.k)">{{ opt.l }}</span>
           </div>
 
           <!-- 每天 → 间隔天数 -->

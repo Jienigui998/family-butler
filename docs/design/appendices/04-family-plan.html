@@ -1,0 +1,57 @@
+<!--
+  来源：docs/superpowers/specs/2026-06-04-family-butler-design.md
+  最后更新：2026-06-04 23:55
+-->
+<!-- ===== 家庭计划列表页 ===== -->
+<div style="display:flex;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;background:#f8f4e8;min-height:480px">
+
+  <!-- 左侧菜单 -->
+  <div style="width:160px;background:white;border-right:1px solid #e5e7eb;padding:8px;flex-shrink:0">
+    <div style="padding:8px 10px;color:#a8a29e;border-radius:8px;font-size:13px;margin-bottom:2px">🏠 首页</div>
+    <div style="padding:8px 10px;color:#a8a29e;border-radius:8px;font-size:13px;margin-bottom:2px">🧹 家务管理</div>
+    <div style="background:#fef3c7;border-radius:8px;padding:8px 10px;margin-bottom:2px;font-weight:500;font-size:13px;color:#92400e">📋 家庭计划</div>
+    <div style="padding:8px 10px;color:#a8a29e;border-radius:8px;font-size:13px;margin-bottom:2px">📅 日历</div>
+    <div style="border-top:1px solid #f5f5f4;margin-top:8px;padding-top:8px">
+      <div style="padding:8px 10px;color:#a8a29e;border-radius:8px;font-size:13px">⚙️ 设置</div>
+    </div>
+  </div>
+
+  <!-- 内容区 -->
+  <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+    <!-- 顶部：标题 + 新建按钮 -->
+    <div style="background:white;border-bottom:1px solid #e5e7eb;padding:10px 14px;display:flex;align-items:center;gap:10px">
+      <span style="font-size:15px;font-weight:600;color:#57534e">📋 家庭计划</span>
+      <span style="font-size:11px;color:#a8a29e">共3个计划</span>
+      <div style="margin-left:auto;padding:6px 14px;background:#fbbf24;border-radius:8px;font-size:12px;color:white;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:4px;box-shadow:0 2px 4px rgba(251,191,36,0.3)">➕ 新建计划</div>
+    </div>
+
+    <!-- 计划卡片列表 -->
+    <div style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px">
+      <!-- 单张计划卡片 -->
+      <div style="background:white;border-radius:10px;padding:14px;border:1px solid #e5e7eb;box-shadow:0 1px 3px rgba(0,0,0,0.04)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:15px;font-weight:600;color:#57534e">📚 开学准备</span>
+              <span style="font-size:10px;background:#fef3c7;border-radius:4px;padding:1px 6px;color:#92400e">进行中</span>
+            </div>
+            <div style="font-size:12px;color:#a8a29e;margin-top:4px;line-height:1.5">孩子6岁9月上小学，需要提前准备书包文具等</div>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap">
+              <span style="font-size:11px;color:#f97316">⏰ 距截止 87天</span>
+              <span style="font-size:11px;color:#a8a29e">📅 截止 2026-08-31</span>
+              <span style="font-size:11px;color:#10b981">✅ 待办 3/8</span>
+            </div>
+            <div style="height:4px;background:#f5f5f4;border-radius:2px;margin-top:8px;overflow:hidden">
+              <div style="width:37%;height:100%;background:#fbbf24;border-radius:2px"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:4px;flex-shrink:0;margin-left:12px">
+            <div style="width:30px;height:30px;background:#f5f5f4;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:#a8a29e;border:1px solid #e5e7eb">👁</div>
+            <div style="width:30px;height:30px;background:#f5f5f4;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:#a8a29e;border:1px solid #e5e7eb">✎</div>
+            <div style="width:30px;height:30px;background:#fef2f2;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:#ef4444;border:1px solid #fecaca">🗑</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

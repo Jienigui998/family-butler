@@ -32,6 +32,7 @@ export interface DailyInstance {
   schedule_type: string
   is_important: number
   plan_id: string | null
+  is_active?: number
 }
 
 export interface PageResult {

@@ -1,0 +1,189 @@
+<!--
+  来源：docs/superpowers/specs/2026-06-04-family-butler-design.md
+  最后更新：2026-06-04 23:55
+-->
+<!-- ===== 完整页面布局 ===== -->
+<div style="display:flex;min-height:520px;background:#f8f4e8;position:relative">
+
+  <!-- 左侧菜单（展开态） -->
+  <div style="width:160px;background:white;border-right:1px solid #e5e7eb;padding:8px;flex-shrink:0">
+    <div style="padding:8px 10px;color:#a8a29e;border-radius:8px;font-size:13px;margin-bottom:2px">🏠 首页</div>
+    <div style="background:#fef3c7;border-radius:8px;padding:8px 10px;margin-bottom:2px;font-weight:500;font-size:13px;color:#92400e">🧹 家务管理 ▾</div>
+    <div style="padding-left:16px;display:flex;flex-direction:column;gap:2px;margin-bottom:4px">
+      <div style="padding:6px 10px;background:#fbbf24;border-radius:6px;font-size:12px;font-weight:500;color:white">📋 清单打卡</div>
+      <div style="padding:6px 10px;border-radius:6px;font-size:12px;color:#a8a29e">📅 排班视图</div>
+    </div>
+    <div style="padding:8px 10px;color:#a8a29e;border-radius:8px;font-size:13px;margin-bottom:2px">📋 家庭计划</div>
+    <div style="padding:8px 10px;color:#a8a29e;border-radius:8px;font-size:13px;margin-bottom:2px">📅 日历</div>
+    <div style="border-top:1px solid #f5f5f4;margin-top:8px;padding-top:8px">
+      <div style="padding:8px 10px;color:#a8a29e;border-radius:8px;font-size:13px">⚙️ 设置</div>
+    </div>
+  </div>
+
+  <!-- 内容区 -->
+  <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+    <!-- 顶部日期选择 -->
+    <div style="background:white;border-bottom:1px solid #e5e7eb;padding:10px 14px;display:flex;align-items:center;gap:10px">
+      <div style="display:flex;align-items:center;gap:6px;background:#f5f5f4;border-radius:8px;padding:6px 10px;cursor:pointer">
+        <span style="font-size:13px;color:#57534e;font-weight:500">📅 2026年6月4日 ▾</span>
+      </div>
+      <div style="padding:5px 12px;background:#fbbf24;border-radius:6px;font-size:12px;color:white;font-weight:500;cursor:pointer">回到今天</div>
+      <div style="margin-left:auto;font-size:12px;color:#a8a29e">6月4日 — 6月13日</div>
+    </div>
+
+    <!-- 打卡列表 -->
+    <div style="flex:1;overflow-y:auto;padding:12px">
+      <!-- 每日区块 -->
+      <div style="margin-bottom:14px">
+        <div style="font-size:13px;font-weight:600;color:#92400e;margin-bottom:6px;display:flex;align-items:center;gap:8px">
+          2026年6月4日 周四
+          <span style="font-size:10px;color:#a8a29e;font-weight:400;background:#f5f5f4;border-radius:4px;padding:1px 6px">完成 1/3</span>
+        </div>
+        <!-- 任务卡片（已完成） -->
+        <div style="background:#f0fdf4;border-radius:8px;padding:10px 12px;border:1px solid #bbf7d0;margin-bottom:6px">
+          <div style="display:flex;align-items:flex-start;gap:8px">
+            <div style="width:20px;height:20px;background:#10b981;border-radius:5px;display:flex;align-items:center;justify-content:center;color:white;font-size:11px;flex-shrink:0">✓</div>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                <div>
+                  <div style="font-size:14px;font-weight:500;color:#065f46;text-decoration:line-through">拖地</div>
+                  <div style="font-size:11px;color:#a8a29e;margin-top:1px">先扫后拖，用地板清洁液</div>
+                  <div style="font-size:11px;color:#a8a29e;margin-top:4px;display:flex;gap:10px">
+                    <span>🧹 妈妈</span><span>⏰ 下午</span>
+                    <span style="background:#fce7f3;border-radius:4px;padding:1px 6px;color:#be185d">每2天</span>
+                    <span style="color:#10b981">✓ 10:30 完成</span>
+                  </div>
+                </div>
+                <div style="width:28px;height:28px;background:#fbbf24;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:white;flex-shrink:0;box-shadow:0 2px 4px rgba(251,191,36,0.3)">✎</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- 任务卡片（未完成） -->
+        <div style="background:white;border-radius:8px;padding:10px 12px;border:1px solid #e5e7eb;margin-bottom:6px">
+          <div style="display:flex;align-items:flex-start;gap:8px">
+            <div style="width:20px;height:20px;border:2px solid #d4d4d4;border-radius:5px;flex-shrink:0;cursor:pointer"></div>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                <div>
+                  <div style="font-size:14px;font-weight:500;color:#57534e">做晚饭</div>
+                  <div style="font-size:11px;color:#a8a29e;margin-top:1px">三菜一汤，注意少油</div>
+                  <div style="font-size:11px;color:#a8a29e;margin-top:4px;display:flex;gap:10px">
+                    <span>🍳 妈妈</span><span>⏰ 17:00</span>
+                    <span style="background:#fef3c7;border-radius:4px;padding:1px 6px;color:#92400e">每天</span>
+                  </div>
+                </div>
+                <div style="width:28px;height:28px;background:#f5f5f4;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:#a8a29e;flex-shrink:0;border:1px solid #e5e7eb">✎</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- 分页 -->
+    <div style="background:white;border-top:1px solid #e5e7eb;padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:12px">
+      <span style="font-size:12px;color:#a8a29e;cursor:pointer">‹ 上一页</span>
+      <div style="display:flex;gap:4px">
+        <span style="width:26px;height:26px;background:#fbbf24;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;color:white;font-weight:500">1</span>
+        <span style="width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#57534e">2</span>
+        <span style="width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#57534e">3</span>
+      </div>
+      <span style="font-size:12px;color:#a8a29e;cursor:pointer">下一页 ›</span>
+    </div>
+  </div>
+</div>
+
+  <!-- 右侧编辑抽屉 -->
+<div style="position:absolute;top:0;right:0;width:340px;background:white;box-shadow:-4px 0 20px rgba(0,0,0,0.1);z-index:10;display:flex;flex-direction:column">
+  <!-- 抽屉头 -->
+  <div style="padding:16px;border-bottom:1px solid #f5f5f4;display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:15px;font-weight:600;color:#57534e">✎ 编辑任务</span>
+    <div style="width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:#a8a29e;border:1px solid #e5e7eb">✕</div>
+  </div>
+  <!-- 抽屉内容 -->
+  <div style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px">
+    <!-- 任务名称 -->
+    <div>
+      <div style="font-size:11px;color:#a8a29e;font-weight:500;margin-bottom:4px">任务名称 <span style="color:#ef4444">*</span></div>
+      <div style="background:#f8f4e8;border:1px solid #e5e7eb;border-radius:8px;padding:8px 12px;font-size:13px;color:#57534e">做晚饭</div>
+    </div>
+    <!-- 任务说明 -->
+    <div>
+      <div style="font-size:11px;color:#a8a29e;font-weight:500;margin-bottom:4px">任务说明</div>
+      <div style="background:#f8f4e8;border:1px solid #e5e7eb;border-radius:8px;padding:8px 12px;font-size:13px;color:#57534e;min-height:36px">三菜一汤，注意少油</div>
+    </div>
+    <!-- 执行人 -->
+    <div>
+      <div style="font-size:11px;color:#a8a29e;font-weight:500;margin-bottom:4px">执行人 <span style="color:#ef4444">*</span></div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap">
+        <span style="padding:5px 10px;background:#fbbf24;border-radius:6px;font-size:12px;color:white;font-weight:500">👩 妈妈</span>
+        <span style="padding:5px 10px;background:#f5f5f4;border-radius:6px;font-size:12px;color:#a8a29e">👨 爸爸</span>
+        <span style="padding:5px 10px;background:#f5f5f4;border-radius:6px;font-size:12px;color:#a8a29e">👧 女儿</span>
+        <span style="padding:5px 10px;background:#f5f5f4;border-radius:6px;font-size:12px;color:#a8a29e">➕ 添加</span>
+      </div>
+    </div>
+    <!-- 重要提醒 -->
+    <div>
+      <div style="font-size:11px;color:#a8a29e;font-weight:500;margin-bottom:4px">重要提醒</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:40px;height:22px;background:#d4d4d4;border-radius:11px;position:relative;cursor:pointer">
+          <div style="width:18px;height:18px;background:white;border-radius:50%;position:absolute;top:2px;left:2px;box-shadow:0 1px 3px rgba(0,0,0,0.2)"></div>
+        </div>
+        <span style="font-size:12px;color:#a8a29e">关闭（默认）</span>
+      </div>
+    </div>
+    <!-- 分类 -->
+    <div>
+      <div style="font-size:11px;color:#a8a29e;font-weight:500;margin-bottom:4px">分类 <span style="color:#ef4444">*</span></div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap">
+        <span style="padding:5px 10px;background:#fbbf24;border-radius:6px;font-size:12px;color:white;font-weight:500">🍳 厨房</span>
+        <span style="padding:5px 10px;background:#f5f5f4;border-radius:6px;font-size:12px;color:#a8a29e">🧹 清洁</span>
+        <span style="padding:5px 10px;background:#f5f5f4;border-radius:6px;font-size:12px;color:#a8a29e">🛏️ 卧室</span>
+        <span style="padding:5px 10px;background:#f5f5f4;border-radius:6px;font-size:12px;color:#a8a29e">🧺 洗衣</span>
+        <span style="padding:5px 10px;background:#f5f5f4;border-radius:6px;font-size:12px;color:#a8a29e">🪴 花园</span>
+        <span style="padding:5px 10px;background:#f5f5f4;border-radius:6px;font-size:12px;color:#a8a29e">🐾 宠物</span>
+      </div>
+    </div>
+    <!-- 日期规则 -->
+    <div>
+      <div style="font-size:11px;color:#a8a29e;font-weight:500;margin-bottom:4px">日期规则 <span style="color:#ef4444">*</span></div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px">
+        <span style="padding:5px 10px;background:#fbbf24;border-radius:6px;font-size:12px;color:white;font-weight:500">每天</span>
+        <span style="padding:5px 10px;background:#f5f5f4;border-radius:6px;font-size:12px;color:#a8a29e">每N天</span>
+        <span style="padding:5px 10px;background:#f5f5f4;border-radius:6px;font-size:12px;color:#a8a29e">每周几天</span>
+        <span style="padding:5px 10px;background:#f5f5f4;border-radius:6px;font-size:12px;color:#a8a29e">一次性</span>
+        <span style="padding:5px 10px;background:#f5f5f4;border-radius:6px;font-size:12px;color:#a8a29e">每月</span>
+      </div>
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;font-size:11px;color:#92400e">每天重复｜每 1 天</div>
+    </div>
+    <!-- 约定时间 -->
+     <div style="display:flex;gap:10px">
+       <div style="flex:1">
+         <div style="font-size:11px;color:#a8a29e;font-weight:500;margin-bottom:4px">约定时间 <span style="color:#ef4444">*</span></div>
+         <div style="background:#f8f4e8;border:1px solid #e5e7eb;border-radius:8px;padding:8px 12px;font-size:13px;color:#57534e">17:00</div>
+       </div>
+       <div style="flex:1">
+         <div style="font-size:11px;color:#a8a29e;font-weight:500;margin-bottom:4px">是否启用</div>
+         <div style="display:flex;align-items:center;gap:8px">
+           <div style="width:40px;height:22px;background:#fbbf24;border-radius:11px;position:relative;cursor:pointer">
+             <div style="width:18px;height:18px;background:white;border-radius:50%;position:absolute;top:2px;right:2px;box-shadow:0 1px 3px rgba(0,0,0,0.2)"></div>
+           </div>
+           <span style="font-size:12px;color:#92400e;font-weight:500">已启用</span>
+         </div>
+       </div>
+     </div>
+    <!-- 所属计划（底部） -->
+    <div>
+      <div style="font-size:11px;color:#a8a29e;font-weight:500;margin-bottom:4px">所属计划</div>
+      <div style="background:#f8f4e8;border:1px solid #e5e7eb;border-radius:8px;padding:8px 12px;font-size:13px;color:#a8a29e;display:flex;align-items:center;justify-content:space-between;cursor:pointer">
+        <span>🔍 搜索计划...</span>
+        <span style="font-size:10px;color:#a8a29e">▾</span>
+      </div>
+    </div>
+  </div>
+  <!-- 底部按钮 -->
+  <div style="padding:12px 16px;border-top:1px solid #f5f5f4;display:flex;gap:10px">
+    <div style="flex:1;padding:9px 0;background:#fbbf24;border-radius:8px;text-align:center;font-size:13px;font-weight:500;color:white;cursor:pointer;box-shadow:0 2px 6px rgba(251,191,36,0.3)">保存修改</div>
+    <div style="flex:1;padding:9px 0;border-radius:8px;text-align:center;font-size:13px;color:#a8a29e;cursor:pointer;border:1px solid #e5e7eb">取消</div>
+  </div>
+</div>

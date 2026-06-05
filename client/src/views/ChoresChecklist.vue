@@ -168,6 +168,7 @@ onMounted(async () => {
                     <span>{{ getAssigneeLabel(inst.assignee) }}</span>
                     <span>⏰ {{ inst.preferred_time }}</span>
                     <span class="bg-amber-50 rounded px-1.5 py-0.5 text-amber-700">{{ getScheduleLabel(inst.schedule_type) }} · {{ getCategoryLabel(inst.category) }}</span>
+                    <span v-if="inst.is_active != null && inst.is_active === 0" class="text-[10px] text-white bg-red-500 rounded px-1.5 py-0.5 font-medium">已停用</span>
                     <span v-if="inst.is_completed && inst.completed_at" class="text-emerald-600">✓ {{ formatCompletedTime(inst.completed_at) }} 完成</span>
                   </div>
                 </div>

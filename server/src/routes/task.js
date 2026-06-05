@@ -171,29 +171,33 @@ router.get('/instances', (req, res) => {
     const todayStr = todayLocal();
 
     if (date) {
-      let q = "SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.is_important, t.plan_id FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date = ? AND t.is_active = 1";
+      let activeFilter = status === 'all' ? '' : " AND t.is_active = 1";
+      let q = "SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.is_important, t.plan_id, t.is_active FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date = ?" + activeFilter;
       if (status === 'pending') q += " AND i.is_completed = 0";
       q += " ORDER BY t.preferred_time";
       const instances = db.prepare(q).all(date);
-      const stats = db.prepare("SELECT COUNT(*) as total, SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END) as done FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date = ? AND t.is_active = 1").get(date);
+      let statsActiveFilter = status === 'all' ? '' : " AND t.is_active = 1";
+      const stats = db.prepare("SELECT COUNT(*) as total, SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END) as done FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date = ?" + statsActiveFilter).get(date);
       return res.json({ data: instances, date_mode: true, date, date_stats: { [date]: { total: stats.total, done: stats.done || 0 } } });
     }
 
     const offset = (Number(page) - 1) * Number(page_size);
     let whereExtra = status === 'pending' ? ' AND i.is_completed = 0' : '';
-    let countSql = "SELECT COUNT(*) as total FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date >= ? AND t.is_active = 1" + whereExtra;
+    let activeFilter = status === 'all' ? '' : ' AND t.is_active = 1';
+    let countSql = "SELECT COUNT(*) as total FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date >= ?" + activeFilter + whereExtra;
     const { total } = db.prepare(countSql).get(todayStr);
-    let dataSql = "SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.is_important, t.plan_id FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date >= ? AND t.is_active = 1" + whereExtra + " ORDER BY i.instance_date, t.preferred_time LIMIT ? OFFSET ?";
+    let dataSql = "SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.is_important, t.plan_id, t.is_active FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date >= ?" + activeFilter + whereExtra + " ORDER BY i.instance_date, t.preferred_time LIMIT ? OFFSET ?";
     const instances = db.prepare(dataSql).all(todayStr, Number(page_size), Number(offset));
 
-    // 查询每日期真实的完成统计（不受 status 筛选影响）
+    // 查询每日期真实的完成统计
+    let statActiveFilter = status === 'all' ? '' : ' AND t.is_active = 1';
     let minDate = todayStr;
     let maxDate = todayStr;
     if (instances.length > 0) {
       minDate = instances[0].instance_date;
       maxDate = instances[instances.length - 1].instance_date;
     }
-    const statsRows = db.prepare("SELECT instance_date, COUNT(*) as total, SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END) as done FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date BETWEEN ? AND ? AND t.is_active = 1 GROUP BY i.instance_date").all(minDate, maxDate);
+    const statsRows = db.prepare("SELECT instance_date, COUNT(*) as total, SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END) as done FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date BETWEEN ? AND ?" + statActiveFilter + " GROUP BY i.instance_date").all(minDate, maxDate);
     const date_stats = {};
     for (const row of statsRows) {
       date_stats[row.instance_date] = { total: row.total, done: row.done || 0 };
