@@ -24,6 +24,9 @@ const instancesByDate = computed(() => {
     if (!map[inst.instance_date]) map[inst.instance_date] = []
     map[inst.instance_date].push(inst)
   }
+  for (const key of Object.keys(map)) {
+    map[key].sort((a, b) => (b.is_important || 0) - (a.is_important || 0))
+  }
   return map
 })
 
@@ -107,7 +110,7 @@ onMounted(async () => {
           </div>
           <div class="flex-1 flex flex-col gap-0.5 mt-1">
             <template v-if="instancesByDate[getDateStr(day)]?.length">
-              <div v-for="inst in instancesByDate[getDateStr(day)].slice(0, 3)" :key="inst.id" class="text-[9px] rounded px-1 py-0.5 truncate" :class="categoryTagColors[inst.category] || 'bg-gray-50 text-gray-600'">{{ inst.name }}</div>
+              <div v-for="inst in instancesByDate[getDateStr(day)].slice(0, 3)" :key="inst.id" class="text-[9px] rounded px-1 py-0.5 truncate" :class="inst.is_important ? 'bg-red-100 text-red-800 font-medium' : (categoryTagColors[inst.category] || 'bg-gray-50 text-gray-600')">{{ inst.name }}</div>
               <div v-if="instancesByDate[getDateStr(day)].length > 3" class="text-[8px] text-gray-400">+{{ instancesByDate[getDateStr(day)].length - 3 }} 更多</div>
             </template>
             <div v-else class="flex-1 flex flex-col items-center justify-center opacity-35">
@@ -117,6 +120,7 @@ onMounted(async () => {
         </div>
       </div>
       <div class="flex gap-3 mt-2.5 pt-1.5 border-t border-gray-200 flex-wrap">
+        <span class="text-[10px] text-gray-400 flex items-center gap-1"><span class="w-2.5 h-2.5 bg-red-100 border border-red-200 rounded"></span> 重要</span>
         <span class="text-[10px] text-gray-400 flex items-center gap-1"><span class="w-2.5 h-2.5 bg-amber-50 border border-amber-200 rounded"></span> 有任务</span>
         <span class="text-[10px] text-gray-400 flex items-center gap-1"><span class="w-2.5 h-2.5 bg-amber-50 border border-amber-400 rounded"></span> 今天</span>
         <span class="text-[10px] text-gray-400 flex items-center gap-1"><span class="w-2.5 h-2.5 bg-green-50 border border-green-200 rounded"></span> 周末</span>
