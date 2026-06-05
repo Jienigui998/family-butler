@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useDictStore } from '../stores/dict'
 import { useTaskStore } from '../stores/task'
 import { usePlanStore } from '../stores/plan'
@@ -26,9 +26,56 @@ const form = ref({
   is_active: true as boolean,
 })
 
+const configInterval = ref(1)
+const configWeekInterval = ref(2)
+const configWeekDays = ref([1, 3, 5])
+const configDayOfMonth = ref(1)
+
 const saving = ref(false)
 const isEdit = ref(false)
 const showPlanDropdown = ref(false)
+
+const weekDayOptions = [
+  { val: 1, label: '一' },
+  { val: 2, label: '二' },
+  { val: 3, label: '三' },
+  { val: 4, label: '四' },
+  { val: 5, label: '五' },
+  { val: 6, label: '六' },
+  { val: 7, label: '日' },
+]
+
+function syncConfigToForm() {
+  switch (form.value.schedule_type) {
+    case 'daily':
+      form.value.schedule_config = JSON.stringify({ interval: configInterval.value })
+      break
+    case 'weekly_n':
+      form.value.schedule_config = JSON.stringify({ interval: configWeekInterval.value })
+      break
+    case 'weekly_days':
+      form.value.schedule_config = JSON.stringify({ days: [...configWeekDays.value].sort() })
+      break
+    case 'once':
+      form.value.schedule_config = '{}'
+      break
+    case 'monthly':
+      form.value.schedule_config = JSON.stringify({ day_of_month: configDayOfMonth.value })
+      break
+  }
+}
+
+function loadConfigFromForm() {
+  try {
+    const cfg = JSON.parse(form.value.schedule_config || '{}')
+    switch (form.value.schedule_type) {
+      case 'daily': configInterval.value = cfg.interval || 1; break
+      case 'weekly_n': configWeekInterval.value = cfg.interval || 2; break
+      case 'weekly_days': configWeekDays.value = (cfg.days || [1, 3, 5]).filter((d: number) => d >= 1 && d <= 7); break
+      case 'monthly': configDayOfMonth.value = cfg.day_of_month || 1; break
+    }
+  } catch { /* ignore */ }
+}
 
 onMounted(async () => {
   await dictStore.loadDicts()
@@ -49,21 +96,24 @@ onMounted(async () => {
       form.value.preferred_time = tpl.preferred_time
       form.value.plan_id = tpl.plan_id
       form.value.is_active = !!tpl.is_active
+      loadConfigFromForm()
     }
   }
 })
 
 function setAssignee(val: string) { form.value.assignee = val === form.value.assignee ? '' : val }
 function setCategory(val: string) { form.value.category = val === form.value.category ? '' : val }
+
 function setScheduleType(type: string) {
+  syncConfigToForm()
   form.value.schedule_type = type
-  switch (type) {
-    case 'daily': form.value.schedule_config = '{"interval":1}'; break
-    case 'weekly_n': form.value.schedule_config = '{"interval":2}'; break
-    case 'weekly_days': form.value.schedule_config = '{"days":[1,3,5]}'; break
-    case 'once': form.value.schedule_config = '{}'; break
-    case 'monthly': form.value.schedule_config = '{"day_of_month":1}'; break
-  }
+  loadConfigFromForm()
+}
+
+function toggleWeekDay(day: number) {
+  const idx = configWeekDays.value.indexOf(day)
+  if (idx >= 0) configWeekDays.value.splice(idx, 1)
+  else configWeekDays.value.push(day)
 }
 
 function selectPlan(planId: string | null) {
@@ -79,6 +129,11 @@ function getPlanName(id: string | null): string {
 
 async function saveTask() {
   if (!form.value.name || !form.value.assignee || !form.value.category) return
+  if (form.value.schedule_type === 'weekly_days' && configWeekDays.value.length === 0) {
+    alert('请至少选择一天')
+    return
+  }
+  syncConfigToForm()
   saving.value = true
   try {
     const payload = {
@@ -103,18 +158,6 @@ async function saveTask() {
     console.error('保存任务失败:', err)
     alert('保存任务失败')
   } finally { saving.value = false }
-}
-
-function getConfigLabel(): string {
-  const config = JSON.parse(form.value.schedule_config || '{}')
-  switch (form.value.schedule_type) {
-    case 'daily': return `每天重复｜每 ${config.interval || 1} 天`
-    case 'weekly_n': return `每 ${config.interval || 2} 周一次`
-    case 'weekly_days': { const dayNames = ['周一','周二','周三','周四','周五','周六','周日']; return `每周 ${(config.days || []).map((d: number) => dayNames[d-1]).join('、')}` }
-    case 'once': return `一次性任务｜${form.value.start_date}`
-    case 'monthly': return `每月 ${config.day_of_month || 1} 号`
-    default: return ''
-  }
 }
 </script>
 
@@ -158,10 +201,52 @@ function getConfigLabel(): string {
         </div>
         <div>
           <div class="text-[11px] text-gray-400 font-medium mb-1">日期规则 <span class="text-red-500">*</span></div>
-          <div class="flex gap-1 flex-wrap mb-1.5">
+          <div class="flex gap-1 flex-wrap mb-2">
             <span v-for="opt in [{k:'daily',l:'每天'},{k:'weekly_n',l:'每N天'},{k:'weekly_days',l:'每周几天'},{k:'once',l:'一次性'},{k:'monthly',l:'每月'}]" :key="opt.k" class="px-2.5 py-1 rounded-md text-xs cursor-pointer" :class="form.schedule_type === opt.k ? 'bg-amber-400 text-white font-medium' : 'bg-gray-100 text-gray-400'" @click="setScheduleType(opt.k)">{{ opt.l }}</span>
           </div>
-          <div class="bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 text-[11px] text-amber-800">{{ getConfigLabel() }}</div>
+
+          <!-- 每天 → 间隔天数 -->
+          <div v-if="form.schedule_type === 'daily'" class="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2.5">
+            <div class="text-[11px] font-medium text-amber-800 mb-1.5">每天重复｜间隔天数</div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-amber-700">每</span>
+              <input v-model.number="configInterval" type="number" min="1" max="30" class="w-14 bg-white border border-amber-300 rounded-md px-2 py-1 text-sm text-[#57534e] text-center outline-none" />
+              <span class="text-xs text-amber-700">天</span>
+            </div>
+          </div>
+
+          <!-- 每N天 → 间隔N周 -->
+          <div v-if="form.schedule_type === 'weekly_n'" class="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2.5">
+            <div class="text-[11px] font-medium text-amber-800 mb-1.5">每N周一次</div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-amber-700">每</span>
+              <input v-model.number="configWeekInterval" type="number" min="1" max="52" class="w-14 bg-white border border-amber-300 rounded-md px-2 py-1 text-sm text-[#57534e] text-center outline-none" />
+              <span class="text-xs text-amber-700">周</span>
+            </div>
+          </div>
+
+          <!-- 每周几天 → 勾选星期 -->
+          <div v-if="form.schedule_type === 'weekly_days'" class="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2.5">
+            <div class="text-[11px] font-medium text-amber-800 mb-1.5">选择星期</div>
+            <div class="flex gap-1.5">
+              <span v-for="wd in weekDayOptions" :key="wd.val" class="w-8 h-8 rounded-md flex items-center justify-center text-xs cursor-pointer" :class="configWeekDays.includes(wd.val) ? 'bg-amber-400 text-white font-medium' : 'bg-white text-gray-400 border border-amber-200'" @click="toggleWeekDay(wd.val)">{{ wd.label }}</span>
+            </div>
+          </div>
+
+          <!-- 一次性 → 无额外配置 -->
+          <div v-if="form.schedule_type === 'once'" class="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2.5">
+            <div class="text-[11px] font-medium text-amber-800">一次性任务，在起始日期执行一次</div>
+          </div>
+
+          <!-- 每月 → 选几号 -->
+          <div v-if="form.schedule_type === 'monthly'" class="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2.5">
+            <div class="text-[11px] font-medium text-amber-800 mb-1.5">每月重复</div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-amber-700">每月</span>
+              <input v-model.number="configDayOfMonth" type="number" min="1" max="28" class="w-14 bg-white border border-amber-300 rounded-md px-2 py-1 text-sm text-[#57534e] text-center outline-none" />
+              <span class="text-xs text-amber-700">号</span>
+            </div>
+          </div>
         </div>
         <div class="flex gap-2.5">
           <div class="flex-1">
@@ -176,6 +261,13 @@ function getConfigLabel(): string {
         <div>
           <div class="text-[11px] text-gray-400 font-medium mb-1">截止日期 <span class="text-gray-300">（可选）</span></div>
           <input v-model="form.end_date" type="date" class="w-full bg-[#f8f4e8] border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#57534e] outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <div class="text-[11px] text-gray-400 font-medium mb-1">任务状态</div>
+          <div class="flex gap-2">
+            <div class="px-3 py-1.5 rounded-md text-xs cursor-pointer" :class="form.is_active ? 'bg-amber-400 text-white font-medium' : 'bg-gray-100 text-gray-400'" @click="form.is_active = true">✓ 启用</div>
+            <div class="px-3 py-1.5 rounded-md text-xs cursor-pointer" :class="!form.is_active ? 'bg-amber-400 text-white font-medium' : 'bg-gray-100 text-gray-400'" @click="form.is_active = false">☐ 停用</div>
+          </div>
         </div>
         <div class="relative">
           <div class="text-[11px] text-gray-400 font-medium mb-1">所属家庭计划 <span class="text-gray-300">（可选）</span></div>

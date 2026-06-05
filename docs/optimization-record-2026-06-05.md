@@ -69,12 +69,12 @@
 
 ---
 
-## 6. 左侧菜单：排班视图 → 家庭日历 + 新增未办告警入口
+## 6. 左侧菜单：更新目录
 
 ### 变更描述
 - [Sidebar.vue](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/components/Sidebar.vue)
-  - 家务管理菜单下二级入口：📅 排班视图 → 📅 家庭日历
-  - 家务管理菜单下新增三级入口：🚨 未办告警
+  - 家务管理菜单下：📅 排班视图 → 📅 家庭日历
+  - 家务管理菜单下新增：🚨 未办告警
 
 ### 涉及文件
 - `client/src/components/Sidebar.vue`
@@ -86,10 +86,10 @@
 ### 变更描述
 - [HomePage.vue](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/views/HomePage.vue)
   - 日历默认显示为"近一月"视图（`calendarView` 默认值改为 `'month'`）
-  - 月视图：采用类似 ChoresCalendar.vue 的样式 — 带星期头行、日期格子可显示任务数、任务标签按分类着色、空日期有图标装饰、周末/今天/非本月不同底色区分
-  - 周视图：修改为按周翻页（`weekOffset` 控制），不再是按月翻页；标题显示为 `M.D - M.D` 格式
-  - 日历中待办任务卡片边框从默认黑色改为浅灰（`border-gray-100`）
-  - 今日待办列表增加"执行人"显示，以弱化样式（`text-[10px] text-gray-400`）展示在任务名旁边
+  - 月视图带星期头行、日期格子可显示任务数、分类着色标签、空日期图标装饰、周末/今天/非本月底色区分
+  - 周视图按周翻页（`weekOffset`），标题 `M.D - M.D` 格式
+  - 任务卡片边框改为浅灰（`border-gray-100`）
+  - 今日待办列表增加"执行人"显示（`text-[10px] text-gray-400`）
 
 ### 涉及文件
 - `client/src/views/HomePage.vue`
@@ -105,8 +105,8 @@
 - [plan.ts](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/stores/plan.ts) — 新增 `planInstances` 状态和 `loadPlanInstances` action
 - [PlanDetail.vue](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/views/PlanDetail.vue)
   - 修复进度条显示（`task_done_count / task_count`）
-  - 待办列表仿清单打卡风格：复选框点击完成/取消、暖色编辑按钮、显示执行人中文名（`assignee_name`）、显示分类中文名、显示日期
-  - 分页组件：每页50条，显示"X / Y"页码
+  - 待办列表仿清单打卡风格：复选框完成/取消、暖色编辑按钮、执行人中文名、分类中文名、日期
+  - 分页组件：每页50条，"X / Y"页码
   - 点击编辑按钮打开 `CreateDrawer` 复用编辑功能
 
 ### 涉及文件
@@ -120,22 +120,21 @@
 
 ### 变更描述
 - [task.js](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/server/src/routes/task.js)
-  - `GET /instances` 分页改为按实例数量（每页100条），从今天开始往后升序排列
-  - 支持 `status=pending|all` 参数筛选（待办/全部任务）
-  - 支持 `date=2026-06-05` 单日筛选模式（只显示该日待办，隐藏分页栏）
-  - 返回 `total` 总数和 `has_more` 判断
-  - 新增 `date_stats` 字段返回每日期真实的完成统计（不受 status 筛选影响）
+  - `GET /instances` 分页改为按实例数量（每页100条），从今天往后升序
+  - 支持 `status=pending|all` 参数（待办/全部任务）
+  - 支持 `date` 单日筛选模式
+  - 返回 `total` 总数和 `has_more`
+  - 新增 `date_stats` 字段返回每日期真实完成统计
 - [task.ts](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/stores/task.ts)
   - 新增 `loadInstancesByDate(date, status)` 方法
-  - `loadInstancesPage` 支持 `status` 参数，返回 `PageResult` 接口（含 `date_stats`）
-  - 新增 `dateStats` 状态存储每日期统计
+  - `loadInstancesPage` 支持 `status` 参数，返回 `PageResult`（含 `date_stats`）
+  - 新增 `dateStats` 状态
 - [ChoresChecklist.vue](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/views/ChoresChecklist.vue)
   - 顶部新增【待办任务/全部任务】切换按钮组
-  - 日期选择器改为真实 `<input type="date">` + 跳转按钮
-  - `onMounted` 读取 `route.query.date` 参数，实现从首页/日历点击跳转
-  - 分页脚显示 `第 X/Y 页（共N条）`
-  - 分页改成按实例数100条/页而非按天数
-  - 切换待办/全部任务时保留日期筛选状态（如果已选择日期）
+  - 日期选择器改为 `<input type="date">` + 跳转按钮
+  - `onMounted` 读取 `route.query.date` 参数，实现来自日历的跳转
+  - 分页脚显示 `第 X/Y 页（共N条）`，100条/页
+  - 切换待办/全部任务时保留日期筛选状态
 
 ### 涉及文件
 - `server/src/routes/task.js`
@@ -148,11 +147,11 @@
 
 ### 变更描述
 - [task.js](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/server/src/routes/task.js)
-  - `POST /templates`：请求体增加 `end_date` 字段解析，插入数据库时写入 `end_date`
-  - `regenerateFutureInstances` 函数修复：
-    - 删除未来实例时仅删除未完成的（`is_completed = 0`），保留已完成的
-    - 重新生成前检查每日每模板是否已有实例，存在则跳过防止重复
-  - `PUT /templates/:id` 更新 `end_date` 时，自动调用 `regenerateFutureInstances` 进行实例重算
+  - `POST /templates`：请求体增加 `end_date` 字段解析，写入数据库
+  - `regenerateFutureInstances` 修复：
+    - 删除未来实例时仅删除未完成的，保留已完成的
+    - 重新生成前检查每日每模板是否已有实例，存在则跳过
+  - `PUT /templates/:id` 更新 `end_date` 时自动触发实例重算
 
 ### 涉及文件
 - `server/src/routes/task.js`
@@ -164,20 +163,17 @@
 ### 变更描述
 - [task.js](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/server/src/routes/task.js) — 新增 `GET /tasks/overdue` 接口
   - 分页查询从昨天起往前的日期范围
-  - 先查出有未完成任务的日期列表（`SELECT DISTINCT ... WHERE is_completed = 0`）
-  - 再按这些日期查询全部明细（已完成+未完成都显示）
-  - 某日所有任务完成后，该日自动从列表消失
-  - 支持 `date` 单日筛选
-  - 返回 `total`（当前页范围有未完成任务的天数）和 `all_total`（全部有未完成任务的天数）
-- [task.ts](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/stores/task.ts) — 新增 `loadOverduePage` 和 `loadOverdueByDate` 方法
-- [ChoresOverdue.vue](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/views/ChoresOverdue.vue) — 新建页面
-  - 按日期降序展示（昨天 → 前天 → ...）
-  - 每个日期显示完成进度和"⚠ 未完成"标记
-  - 未完成的任务边框为红色（`border-red-200`）
-  - 支持日期跳转筛选，按钮文字为【重置】
-  - 勾选完成后自动刷新列表
+  - 先查出有未完成任务的日期，再按日期查全部明细
+  - 某日所有任务完成后该日自动消失
+  - 返回 `total`（当前页范围天数）和 `all_total`（全部天数）
+- [task.ts](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/stores/task.ts) — 新增 `loadOverduePage` / `loadOverdueByDate`
+- [ChoresOverdue.vue](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/views/ChoresOverdue.vue)
+  - 日期降序展示（昨天→前天→...）
+  - 完成进度 + "⚠ 未完成"标记，未完成边框红色
+  - 日期跳转筛选，按钮为【重置】
+  - 勾选完成后自动刷新
 - [index.ts](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/router/index.ts) — 新增 `/chores/overdue` 路由
-- [Sidebar.vue](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/components/Sidebar.vue) — 家务管理菜单下新增 🚨 未办告警菜单项
+- [Sidebar.vue](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/components/Sidebar.vue) — 🚨 未办告警菜单项
 
 ### 涉及文件
 - `server/src/routes/task.js`
@@ -192,8 +188,8 @@
 
 ### 变更描述
 - [PlanDetail.vue](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/views/PlanDetail.vue)
-  - 面包屑左侧增加 `‹` 返回按钮，点击回到家庭计划列表页
-  - `onMounted` 增加 `taskStore.loadTemplates()`，确保待办编辑抽屉打开时模板数据已加载，表单字段能正确回填
+  - 面包屑左侧增加 `‹` 返回按钮
+  - `onMounted` 增加 `taskStore.loadTemplates()`，修复编辑反显
   - 进度区域增加 `✅ X / Y` 完成数与未完成数显示
 
 ### 涉及文件
@@ -205,21 +201,20 @@
 
 ### 变更描述
 - [HomePage.vue](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/views/HomePage.vue)
-  - 新增 `clickDate(dateStr)` 方法，调用 `router.push(/chores/checklist?date=${dateStr})`
-  - 日历区域（本周+近一月视图）所有日期格子绑定 `@click` 事件
-  - 跳转后清单打卡页读取查询参数，自动进入日期筛选模式
+  - 新增 `clickDate(dateStr)` → `router.push(/chores/checklist?date=...)`
+  - 日历区域所有日期格子绑定 `@click`
+  - 跳转后清单打卡页读取查询参数进入日期筛选模式
 
 ### 涉及文件
 - `client/src/views/HomePage.vue`
 
 ---
 
-## 14. 家庭计划列表 status 中文化
+## 14. 家庭计划 status 中文化 + 添加任务状态
 
 ### 变更描述
-- [PlanList.vue](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/views/PlanList.vue)
-  - `plan.status` 显示全部中文化：`completed` → 已完成，`pending` → 待定，`in_progress` → 进行中
-- [PlanDetail.vue](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/views/PlanDetail.vue) — 相同 status 中文化处理
+- [PlanList.vue](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/views/PlanList.vue) — status 中文化：`completed`→已完成，`pending`→待定，`in_progress`→进行中
+- [PlanDetail.vue](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/views/PlanDetail.vue) — 相同 status 中文化
 
 ### 涉及文件
 - `client/src/views/PlanList.vue`
@@ -231,11 +226,11 @@
 
 ### 变更描述
 - [task.js](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/server/src/routes/task.js)
-  - `GET /overdue` 新增 `all_total` 返回字段：全部有未完成任务的总天数（不受分页限制）
+  - `GET /overdue` 新增 `all_total` 字段：全部有未完成任务的总天数（不受分页限制）
 - [HomePage.vue](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/views/HomePage.vue)
-  - 心灵鸡汤卡片右侧新增未办告警摘要区域
-  - 显示3个数据：**总未办数量**（from `/tasks/instances?status=pending` total）、**存在未办的天数**（from `/tasks/overdue` all_total）、**昨日未办数量**（from `/tasks/overdue?date=昨日`）
-  - 显示格式：`🚨未办告警 | 206项 33天 · 昨日7项 ›`
+  - 心灵鸡汤卡片右侧新增未办告警摘要
+  - 显示：**总未办数量**、**存在未办的天数**（all_total）、**昨日未办数量**
+  - 格式：`🚨未办告警 | 206项 33天 · 昨日7项 ›`
   - 点击跳转到 `/chores/overdue`
 
 ### 涉及文件
@@ -247,11 +242,10 @@
 ## 16. 种子数据脚本
 
 ### 变更描述
-- [seed-data.mjs](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/server/src/seed-data.mjs) — 新增测试数据生成脚本
-  - 创建12个任务模板（涵盖每天、每N天、每周几天、一次性、每月等周期）
-  - 生成了5月+6月共340条每日实例（已完成率：越近的日期完成率越低）
+- [seed-data.mjs](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/server/src/seed-data.mjs)
+  - 创建12个任务模板（每天、每N天、每周几天、一次性、每月等）
+  - 生成5月+6月共340条每日实例（越近的日期完成率越低）
   - 创建4个家庭计划，部分任务关联到计划
-  - 数据范围：2026-05-01 ~ 2026-06-30，最近3天保留更多未完成
 
 ### 涉及文件
 - `server/src/seed-data.mjs`
@@ -261,13 +255,31 @@
 ## 17. 后端分页接口返回 `date_stats` 真实完成统计
 
 ### 变更描述
-- [task.js](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/server/src/routes/task.js)
-  - `GET /instances` 新增 `date_stats` 响应字段：每日期真实的完成/总数统计（不受 status=pending 筛选影响）
-  - 解决"待办任务"模式下每日期进度显示为 `0/N` 的问题
-- [task.ts](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/stores/task.ts) — `loadInstancesPage` 和 `loadInstancesByDate` 均解析 `date_stats`
+- [task.js](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/server/src/routes/task.js) — `GET /instances` 新增 `date_stats`，每日期真实完成/总数统计（不受 status 筛选影响）
+- [task.ts](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/stores/task.ts) — `loadInstancesPage` 和 `loadInstancesByDate` 解析 `date_stats`
 - [ChoresChecklist.vue](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/views/ChoresChecklist.vue) — `getDateProgress` 优先使用 `taskStore.dateStats`
 
 ### 涉及文件
 - `server/src/routes/task.js`
 - `client/src/stores/task.ts`
 - `client/src/views/ChoresChecklist.vue`
+
+---
+
+## 18. 创建/编辑任务抽屉 — 日期规则联动配置
+
+### 变更描述
+- [CreateDrawer.vue](file:///Users/dingml/Documents/AI项目文件夹/trae-solo/每天-project/client/src/components/CreateDrawer.vue)
+  - 日期规则选择与配置参数联动显示，根据不同的 `schedule_type` 显示不同的配置控件：
+    - **每天** → "每 N 天"数字输入框（interval）
+    - **每N天** → "每 N 周"数字输入框（interval）
+    - **每周几天** → 周一~周日按钮组，可多选（days 数组）
+    - **一次性** → 提示文字"在起始日期执行一次"
+    - **每月** → "每月 N 号"数字输入框（day_of_month）
+  - 编辑模式下从 `schedule_config` 反解析到对应控件值
+  - 切换 `schedule_type` 时自动保存当前配置、加载新类型默认配置
+  - 增加"任务状态"字段（启用/停用），对应 `is_active`
+  - 保存时 `syncConfigToForm()` 将控件值写回 `schedule_config` JSON
+
+### 涉及文件
+- `client/src/components/CreateDrawer.vue`

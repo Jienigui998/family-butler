@@ -32,8 +32,9 @@ async function loadPage(page: number) {
 }
 
 async function toggleComplete(inst: PlanInstance) {
-  await taskStore.toggleInstance(inst.id)
-  inst.is_completed = inst.is_completed ? 0 : 1
+  const res = await taskStore.toggleInstance(inst.id)
+  inst.is_completed = res.is_completed
+  inst.completed_at = res.completed_at
   await planStore.loadPlanDetail(route.params.id as string)
 }
 
@@ -58,6 +59,14 @@ function formatDateDisplay(dateStr: string) {
 function getCategoryLabel(cat: string): string {
   const found = dictStore.categories.find(c => c.dict_id === cat)
   return found ? found.dict_name : cat
+}
+
+function formatCompletedTime(val: string | null): string {
+  if (!val) return ''
+  if (val.length <= 5) return val
+  try {
+    return new Date(val).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false })
+  } catch { return val.slice(11, 16) }
 }
 </script>
 
@@ -104,7 +113,7 @@ function getCategoryLabel(cat: string): string {
                     <span>⏰ {{ inst.preferred_time }}</span>
                     <span class="bg-amber-50 rounded px-1.5 py-0.5 text-amber-700">{{ getCategoryLabel(inst.category) }}</span>
                     <span>{{ formatDateDisplay(inst.instance_date) }}</span>
-                    <span v-if="inst.is_completed && inst.completed_at" class="text-emerald-600">✓ {{ inst.completed_at.slice(11, 16) }} 完成</span>
+                    <span v-if="inst.is_completed && inst.completed_at" class="text-emerald-600">✓ {{ formatCompletedTime(inst.completed_at) }} 完成</span>
                   </div>
                 </div>
                 <div class="w-7 h-7 rounded-md flex items-center justify-center cursor-pointer text-sm shrink-0 bg-amber-100 text-amber-600 hover:bg-amber-200 transition-colors" @click="openEdit(inst)">✎</div>

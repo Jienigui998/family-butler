@@ -103,7 +103,8 @@ export const useTaskStore = defineStore('task', {
       await api.delete(`/tasks/templates/${id}?keep_history=${keepHistory}`)
     },
     async toggleInstance(id: string) {
-      await api.patch(`/tasks/instances/${id}/toggle`)
+      const res = await api.patch<{ data: { id: string, is_completed: number, completed_at: string | null } }>(`/tasks/instances/${id}/toggle`)
+      return res.data
     },
   }
 })

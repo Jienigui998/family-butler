@@ -6,7 +6,7 @@ const router = Router();
 
 router.get('/', (req, res) => {
   try {
-    const plans = db.prepare("SELECT p.*, (SELECT COUNT(*) FROM task_template t WHERE t.plan_id = p.id) as task_count, (SELECT COUNT(*) FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE t.plan_id = p.id AND i.is_completed = 1) as task_done_count FROM family_plan p ORDER BY p.created_at DESC").all();
+    const plans = db.prepare("SELECT p.*, (SELECT COUNT(*) FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE t.plan_id = p.id AND t.is_active = 1) as task_count, (SELECT COUNT(*) FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE t.plan_id = p.id AND t.is_active = 1 AND i.is_completed = 1) as task_done_count FROM family_plan p ORDER BY p.created_at DESC").all();
     res.json({ data: plans });
   } catch (err) {
     res.status(500).json({ error: '查询计划列表失败' });
@@ -17,8 +17,9 @@ router.get('/:id', (req, res) => {
   try {
     const plan = db.prepare('SELECT * FROM family_plan WHERE id = ?').get(req.params.id);
     if (!plan) return res.status(404).json({ error: '计划不存在' });
+    const planWithCounts = db.prepare("SELECT p.*, (SELECT COUNT(*) FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE t.plan_id = p.id AND t.is_active = 1) as task_count, (SELECT COUNT(*) FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE t.plan_id = p.id AND t.is_active = 1 AND i.is_completed = 1) as task_done_count FROM family_plan p WHERE p.id = ?").get(req.params.id);
     const tasks = db.prepare("SELECT t.*, (SELECT COUNT(*) FROM task_daily_instance i WHERE i.template_id = t.id AND i.is_completed = 1) as done_count, (SELECT COUNT(*) FROM task_daily_instance i WHERE i.template_id = t.id) as total_count FROM task_template t WHERE t.plan_id = ? ORDER BY t.created_at").all(req.params.id);
-    res.json({ data: { ...plan, tasks } });
+    res.json({ data: { ...planWithCounts, tasks } });
   } catch (err) {
     res.status(500).json({ error: '查询计划详情失败' });
   }
