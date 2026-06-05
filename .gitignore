@@ -1,4 +1,6 @@
 .worktrees/
 node_modules/
 data/
+.superpowers/
+*.db
 .DS_Store

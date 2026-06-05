@@ -34,6 +34,15 @@ export interface DailyInstance {
   plan_id: string | null
 }
 
+export interface PageResult {
+  data: DailyInstance[]
+  total: number
+  page: number
+  page_size: number
+  has_more: boolean
+  date_stats?: Record<string, { total: number; done: number }>
+}
+
 export const useTaskStore = defineStore('task', {
   state: () => ({
     templates: [] as TaskTemplate[],
@@ -41,6 +50,7 @@ export const useTaskStore = defineStore('task', {
     todaySummary: { tasks: [] as DailyInstance[], total: 0, done: 0 },
     importantItems: [] as any[],
     calendarData: [] as DailyInstance[],
+    dateStats: {} as Record<string, { total: number; done: number }>,
   }),
   actions: {
     async loadTodaySummary() {
@@ -51,14 +61,27 @@ export const useTaskStore = defineStore('task', {
       const res = await api.get<{ data: any[] }>('/tasks/important')
       this.importantItems = res.data
     },
-    async loadInstances(startDate: string, endDate: string) {
-      const res = await api.get<{ data: DailyInstance[] }>(`/tasks/instances?start_date=${startDate}&end_date=${endDate}`)
+    async loadInstancesPage(page: number, pageSize = 100, status = 'pending') {
+      const res = await api.get<PageResult>(`/tasks/instances?page=${page}&page_size=${pageSize}&status=${status}`)
       this.instances = res.data
+      this.dateStats = res.date_stats || {}
+      return res
     },
-    async loadInstancesPage(page: number, pageSize = 10) {
-      const res = await api.get<{ data: DailyInstance[], start_date: string, end_date: string }>(`/tasks/instances?page=${page}&page_size=${pageSize}`)
+    async loadInstancesByDate(date: string, status = 'pending') {
+      const res = await api.get<{ data: DailyInstance[], date_mode: boolean, date: string, date_stats?: Record<string, { total: number; done: number }> }>(`/tasks/instances?date=${date}&status=${status}`)
       this.instances = res.data
-      return { startDate: res.start_date, endDate: res.end_date }
+      this.dateStats = res.date_stats || {}
+      return res
+    },
+    async loadOverduePage(page: number, pageSize = 10) {
+      const res = await api.get<{ data: DailyInstance[], start_date: string, end_date: string, total: number, has_more: boolean }>(`/tasks/overdue?page=${page}&page_size=${pageSize}`)
+      this.instances = res.data
+      return res
+    },
+    async loadOverdueByDate(date: string) {
+      const res = await api.get<{ data: DailyInstance[], date_mode: boolean, date: string }>(`/tasks/overdue?date=${date}`)
+      this.instances = res.data
+      return res
     },
     async loadTemplates() {
       const res = await api.get<{ data: TaskTemplate[] }>('/tasks/templates')

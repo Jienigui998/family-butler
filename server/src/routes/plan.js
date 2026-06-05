@@ -24,6 +24,21 @@ router.get('/:id', (req, res) => {
   }
 });
 
+router.get('/:id/instances', (req, res) => {
+  try {
+    const { page = 1, page_size = 50 } = req.query;
+    const offset = (page - 1) * page_size;
+    const plan = db.prepare('SELECT * FROM family_plan WHERE id = ?').get(req.params.id);
+    if (!plan) return res.status(404).json({ error: '计划不存在' });
+    const countResult = db.prepare("SELECT COUNT(*) as total FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE t.plan_id = ?").get(req.params.id);
+    const total = countResult.total;
+    const instances = db.prepare("SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.is_important, d.dict_name as assignee_name FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id LEFT JOIN sys_dict d ON d.dict_type = 'assignee' AND d.dict_id = t.assignee WHERE t.plan_id = ? ORDER BY i.instance_date DESC, t.preferred_time LIMIT ? OFFSET ?").all(req.params.id, Number(page_size), Number(offset));
+    res.json({ data: { instances, total, page: Number(page), page_size: Number(page_size) } });
+  } catch (err) {
+    res.status(500).json({ error: '查询计划实例失败' });
+  }
+});
+
 router.post('/', (req, res) => {
   try {
     const { name, description, due_date } = req.body;

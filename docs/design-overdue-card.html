@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>首页未办告警 - Web端设计</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans SC', -apple-system, sans-serif;
+    background: #f3f0e8;
+    display: flex;
+    justify-content: center;
+    padding: 32px;
+  }
+
+  .mockup {
+    width: 960px;
+    background: #f8f4e8;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+
+  /* 模拟左侧菜单占位 */
+  .layout {
+    display: flex;
+    min-height: 700px;
+  }
+  .sidebar-placeholder {
+    width: 192px;
+    background: white;
+    border-right: 1px solid #e5e7eb;
+    padding: 16px 12px;
+    flex-shrink: 0;
+  }
+  .sidebar-placeholder .menu-item {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #a3a3a3;
+    margin-bottom: 4px;
+  }
+  .sidebar-placeholder .menu-item.active {
+    background: #fef3c7;
+    color: #92400e;
+    font-weight: 500;
+  }
+  .sidebar-placeholder .sub-item {
+    padding: 6px 12px 6px 28px;
+    font-size: 12px;
+    color: #a3a3a3;
+    border-radius: 6px;
+    margin: 2px 0;
+  }
+  .sidebar-placeholder .sub-item.active {
+    background: #f59e0b;
+    color: white;
+    font-weight: 500;
+  }
+
+  .main-content {
+    flex: 1;
+    padding: 20px;
+  }
+
+  /* ========== 顶部组合：心灵鸡汤 + 未办告警 ========== */
+  .top-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .quote-card {
+    flex: 1;
+    background: linear-gradient(135deg, #fff7ed, #fffbeb);
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .quote-card .icon { font-size: 32px; }
+  .quote-card .text {
+    font-size: 14px;
+    color: #92400e;
+    font-style: italic;
+    line-height: 1.6;
+    font-weight: 400;
+  }
+  .quote-card .sub {
+    font-size: 12px;
+    color: #c2410c;
+    opacity: 0.8;
+    margin-top: 2px;
+  }
+
+  .overdue-card {
+    width: 240px;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #fef2f2, #fff5f5);
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .overdue-card:hover {
+    border-color: #fca5a5;
+    box-shadow: 0 4px 12px rgba(239,68,68,0.12);
+    transform: translateY(-1px);
+  }
+  .overdue-card .header-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .overdue-card .header-row .badge-icon { font-size: 18px; }
+  .overdue-card .header-row .label {
+    font-size: 14px;
+    color: #991b1b;
+    font-weight: 600;
+  }
+  .overdue-card .header-row .pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+    animation: pulse 2s infinite;
+    margin-left: auto;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .overdue-card .stats-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .overdue-card .stats-row .big-num {
+    font-size: 32px;
+    font-weight: 700;
+    color: #dc2626;
+    line-height: 1;
+  }
+  .overdue-card .stats-row .unit {
+    font-size: 14px;
+    color: #991b1b;
+    font-weight: 500;
+  }
+  .overdue-card .stats-row .yesterday-badge {
+    margin-left: auto;
+    font-size: 12px;
+    color: #b91c1c;
+    background: rgba(239,68,68,0.08);
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  .overdue-card .hint {
+    font-size: 11px;
+    color: #fca5a5;
+    margin-top: 6px;
+    text-align: right;
+  }
+
+  /* ========== 倒计时卡片 ========== */
+  .cards-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .gcard {
+    flex: 1;
+    border-radius: 12px;
+    padding: 16px;
+    color: white;
+  }
+  .gcard .cat { font-size: 12px; opacity: 0.85; }
+  .gcard .name { font-size: 15px; font-weight: 600; margin-top: 4px; }
+  .gcard .bottom { display: flex; align-items: baseline; gap: 4px; margin-top: 10px; }
+  .gcard .bottom .num { font-size: 28px; font-weight: 700; line-height: 1; }
+  .gcard .bottom .unit { font-size: 12px; opacity: 0.8; }
+  .gcard .bottom .sub { font-size: 12px; opacity: 0.7; margin-left: auto; }
+
+  /* ========== 两列双栏 ========== */
+  .two-col {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .panel {
+    flex: 1;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .panel .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .panel .header .title { font-size: 14px; font-weight: 600; color: #57534e; }
+  .panel .header .count { font-size: 12px; color: #f59e0b; font-weight: 500; }
+
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+  }
+  .task-item.pending { border: 1px solid #fde68a; }
+  .task-item.done { background: #f0fdf4; }
+  .task-item .check {
+    width: 16px; height: 16px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center; justify-content: center;
+    font-size: 9px;
+  }
+  .task-item .check.pending { border: 2px solid #fbbf24; }
+  .task-item .check.done { background: #10b981; color: white; }
+  .task-item .name { font-size: 13px; flex: 1; color: #57534e; }
+  .task-item .name.done-text { color: #065f46; text-decoration: line-through; }
+  .task-item .time { font-size: 12px; color: #a3a3a3; flex-shrink: 0; }
+  .task-item .assignee { font-size: 11px; color: #d4d4d4; flex-shrink: 0; }
+
+  .plan-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+  }
+  .plan-item.active { background: #fffbeb; border-left: 3px solid #f59e0b; }
+  .plan-item.completed { background: #ecfdf5; border-left: 3px solid #10b981; }
+  .plan-item .pname { font-size: 13px; font-weight: 500; color: #57534e; }
+  .plan-item .pmeta { font-size: 11px; color: #a3a3a3; margin-top: 2px; }
+  .plan-item .pbar { height: 4px; background: #f3f4f6; border-radius: 2px; margin-top: 4px; overflow: hidden; }
+  .plan-item .pbar .fill { height: 100%; background: #f59e0b; border-radius: 2px; }
+
+  .empty { font-size: 12px; color: #d4d4d4; text-align: center; padding: 16px 0; border: 1px dashed #e5e7eb; border-radius: 8px; }
+
+  /* ========== 日历 ========== */
+  .cal-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px 20px;
+  }
+  .cal-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .cal-bar .left { display: flex; align-items: center; gap: 16px; }
+  .cal-bar .left .title { font-size: 14px; font-weight: 600; color: #57534e; }
+  .cal-bar .left .nav { display: flex; align-items: center; gap: 4px; }
+  .cal-bar .left .nav .arr { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #a3a3a3; cursor: pointer; }
+  .cal-bar .left .nav .arr:hover { background: #f3f4f6; }
+  .cal-bar .left .nav .month { font-size: 13px; font-weight: 500; color: #57534e; min-width: 85px; text-align: center; }
+  .cal-bar .left .nav .today-btn { font-size: 12px; color: #f59e0b; cursor: pointer; padding: 2px 6px; }
+  .cal-bar .right { display: flex; background: #f3f4f6; border-radius: 6px; padding: 2px; gap: 2px; }
+  .cal-bar .right .tab { padding: 5px 14px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: 500; }
+  .cal-bar .right .tab.active { background: white; color: #57534e; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+  .cal-bar .right .tab.inactive { color: #a3a3a3; }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .cal-dh { text-align: center; font-size: 11px; color: #a3a3a3; font-weight: 500; padding: 4px 0; }
+  .cal-cell {
+    border-radius: 8px; padding: 6px 4px; min-height: 72px;
+    border: 1px solid #e5e7eb; cursor: pointer;
+    display: flex; flex-direction: column;
+  }
+  .cal-cell.today { background: #fffbeb; border-color: #f59e0b; }
+  .cal-cell.weekend { background: #f0fdf4; border-color: #bbf7d0; }
+  .cal-cell.other-month { background: #fafafa; border-color: #f3f4f6; }
+  .cal-cell .day { font-size: 12px; font-weight: 600; color: #57534e; }
+  .cal-cell .day.td { color: #92400e; }
+  .cal-cell .day.we { color: #166534; }
+  .cal-cell .day.om { color: #d4d4d4; }
+  .cal-cell .tag { font-size: 9px; border-radius: 4px; padding: 1px 4px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid #f3f4f6; }
+
+  /* ========== 标注区 ========== */
+  .annotation {
+    margin-top: 24px;
+    padding: 20px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+    font-size: 13px;
+    color: #92400e;
+    line-height: 1.8;
+  }
+  .annotation strong { color: #c2410c; }
+  code { background: #fef3c7; padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<div class="mockup">
+
+  <div class="layout">
+
+    <!-- 左侧菜单模拟 -->
+    <div class="sidebar-placeholder">
+      <div class="menu-item active">🏠 首页</div>
+      <div class="menu-item">🧹 家务管理</div>
+      <div class="sub-item active">📋 清单打卡</div>
+      <div class="sub-item">📅 家庭日历</div>
+      <div class="sub-item">🚨 未办告警</div>
+      <div class="menu-item">📋 家庭计划</div>
+      <div class="menu-item">📅 日历</div>
+      <div class="menu-item" style="margin-top:auto;border-top:1px solid #e5e7eb;padding-top:12px;">⚙️ 配置</div>
+    </div>
+
+    <!-- 主内容 -->
+    <div class="main-content">
+
+      <!-- ===== 心灵鸡汤 + 未办告警 ===== -->
+      <div class="top-bar">
+        <div class="quote-card">
+          <span class="icon">🌻</span>
+          <div>
+            <div class="text">"家是温暖的港湾，日子是细水长流的诗。"</div>
+            <div class="sub">☀️ 今天也是充满阳光的一天</div>
+          </div>
+        </div>
+        <div class="overdue-card" onclick="alert('跳转到未办告警页')">
+          <div class="header-row">
+            <span class="badge-icon">🚨</span>
+            <span class="label">未办告警</span>
+            <span class="pulse"></span>
+          </div>
+          <div class="stats-row">
+            <span class="big-num">6</span>
+            <span class="unit">天</span>
+            <span class="yesterday-badge">昨日 3 项未办</span>
+          </div>
+          <div class="hint">点击查看详情 ›</div>
+        </div>
+      </div>
+
+      <!-- ===== 倒计时卡片 ===== -->
+      <div class="cards-row">
+        <div class="gcard" style="background:linear-gradient(135deg,#fbbf24,#fb923c)">
+          <div class="cat">⏰ 倒计时</div>
+          <div class="name">大扫除</div>
+          <div class="bottom"><span class="num">12</span><span class="unit">天</span><span class="sub">1项待办</span></div>
+        </div>
+        <div class="gcard" style="background:linear-gradient(135deg,#2dd4bf,#14b8a6)">
+          <div class="cat">⏰ 倒计时</div>
+          <div class="name">检查作业</div>
+          <div class="bottom"><span class="num">5</span><span class="unit">天</span><span class="sub">2项待办</span></div>
+        </div>
+        <div class="gcard" style="background:linear-gradient(135deg,#a78bfa,#8b5cf6)">
+          <div class="cat">⏰ 倒计时</div>
+          <div class="name">家庭会议</div>
+          <div class="bottom"><span class="num">10</span><span class="unit">天</span><span class="sub">1项待办</span></div>
+        </div>
+        <div class="gcard" style="background:linear-gradient(135deg,#f472b6,#ec4899)">
+          <div class="cat">⏰ 倒计时</div>
+          <div class="name">暑假计划</div>
+          <div class="bottom"><span class="num">26</span><span class="unit">天</span><span class="sub">3项待办</span></div>
+        </div>
+      </div>
+
+      <!-- ===== 今日待办 + 家庭计划 ===== -->
+      <div class="two-col">
+        <div class="panel">
+          <div class="header">
+            <span class="title">✅ 今日待办</span>
+            <span class="count">6项</span>
+          </div>
+          <div class="task-item pending">
+            <div class="check pending"></div>
+            <span class="name">打扫客厅</span>
+            <span class="assignee">妈妈</span>
+            <span class="time">09:00</span>
+          </div>
+          <div class="task-item pending">
+            <div class="check pending"></div>
+            <span class="name">遛狗</span>
+            <span class="assignee">女儿</span>
+            <span class="time">07:00</span>
+          </div>
+          <div class="task-item done">
+            <div class="check done">✓</div>
+            <span class="name done-text">垃圾分类</span>
+            <span class="assignee">女儿</span>
+            <span class="time">07:30</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="header">
+            <span class="title">📋 家庭计划</span>
+            <span class="count">4个</span>
+          </div>
+          <div class="plan-item active">
+            <div class="pname">暑假出行计划</div>
+            <div class="pmeta">进度 2/5 · 截止 2026-07-01</div>
+            <div class="pbar"><div class="fill" style="width:40%"></div></div>
+          </div>
+          <div class="plan-item completed">
+            <div class="pname">春季大扫除</div>
+            <div class="pmeta">已完成 3/3</div>
+            <div class="pbar"><div class="fill" style="width:100%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 日历 ===== -->
+      <div class="cal-card">
+        <div class="cal-bar">
+          <div class="left">
+            <span class="title">📅 家庭日历</span>
+            <div class="nav">
+              <span class="arr">‹</span>
+              <span class="month">2026年6月</span>
+              <span class="arr">›</span>
+              <span class="today-btn">↻</span>
+            </div>
+          </div>
+          <div class="right">
+            <span class="tab inactive">本周</span>
+            <span class="tab active">近一月</span>
+          </div>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-dh">一</div><div class="cal-dh">二</div><div class="cal-dh">三</div><div class="cal-dh">四</div><div class="cal-dh">五</div><div class="cal-dh">六</div><div class="cal-dh">日</div>
+          <div class="cal-cell other-month"><div class="day om">25</div></div>
+          <div class="cal-cell other-month"><div class="day om">26</div></div>
+          <div class="cal-cell other-month"><div class="day om">27</div></div>
+          <div class="cal-cell other-month"><div class="day om">28</div></div>
+          <div class="cal-cell other-month"><div class="day om">29</div></div>
+          <div class="cal-cell other-month"><div class="day om">30</div></div>
+          <div class="cal-cell other-month"><div class="day om">31</div></div>
+          <div class="cal-cell"><div class="day">1</div></div>
+          <div class="cal-cell"><div class="day">2</div></div>
+          <div class="cal-cell"><div class="day">3</div></div>
+          <div class="cal-cell"><div class="day">4</div></div>
+          <div class="cal-cell today"><div class="day td">5</div><div class="tag" style="background:#ffedd5;color:#c2410c">打扫客厅</div></div>
+          <div class="cal-cell weekend"><div class="day we">6</div></div>
+          <div class="cal-cell weekend"><div class="day we">7</div></div>
+          <div class="cal-cell"><div class="day">8</div></div>
+          <div class="cal-cell"><div class="day">9</div></div>
+          <div class="cal-cell"><div class="day">10</div></div>
+          <div class="cal-cell"><div class="day">11</div></div>
+          <div class="cal-cell"><div class="day">12</div><div class="tag" style="background:#ffedd5;color:#c2410c">大扫除</div></div>
+          <div class="cal-cell weekend"><div class="day we">13</div></div>
+          <div class="cal-cell weekend"><div class="day we">14</div></div>
+          <div class="cal-cell"><div class="day">15</div><div class="tag" style="background:#fce7f3;color:#9d174d">家庭会议</div></div>
+        </div>
+      </div>
+
+      <!-- ===== 设计说明 ===== -->
+      <div class="annotation">
+        <strong>🎨 Web端未办告警卡片设计</strong><br><br>
+        ✅ <strong>位置</strong>：心灵鸡汤卡片右侧，宽度 240px，高度与鸡汤卡对齐<br>
+        ✅ <strong>视觉</strong>：浅红色渐变 #fef2f2 → #fff5f5，红色边框 #fecaca，与首页琥珀色调和谐搭配<br>
+        ✅ <strong>元素</strong>：🚨 图标 + "未办告警"标签 + 红色脉冲圆点 + 大号数字 + "昨日 X 项"标签<br>
+        ✅ <strong>交互</strong>：hover 上浮 + 阴影，<code>@click="router.push('/chores/overdue')"</code><br>
+        ✅ <strong>数据</strong>：大数字 = tasks/overdue 返回的 total（有未完成任务的天数），"昨日3项" = 昨天日期有未完成的实例数<br>
+        ✅ <strong>对齐</strong>：flex 布局，<code>flex-shrink:0</code> 宽度固定，在 top-bar 中与 quote-card flex:1 配合
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -61,7 +61,12 @@ watch(() => route.path, (path) => {
           class="px-2 py-1.5 rounded-md text-xs cursor-pointer"
           :class="route.path === '/chores/calendar' ? 'bg-amber-400 text-white font-medium' : 'text-gray-400 hover:text-gray-600'"
           @click="navigate('/chores/calendar')"
-        >📅 排班视图</div>
+        >📅 家庭日历</div>
+        <div
+          class="px-2 py-1.5 rounded-md text-xs cursor-pointer"
+          :class="route.path === '/chores/overdue' ? 'bg-amber-400 text-white font-medium' : 'text-gray-400 hover:text-gray-600'"
+          @click="navigate('/chores/overdue')"
+        >🚨 未办告警</div>
       </div>
     </div>
 

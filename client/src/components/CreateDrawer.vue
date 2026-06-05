@@ -2,11 +2,14 @@
 import { ref, onMounted } from 'vue'
 import { useDictStore } from '../stores/dict'
 import { useTaskStore } from '../stores/task'
+import { usePlanStore } from '../stores/plan'
+import { api } from '../api'
 
 const props = defineProps<{ templateId?: string }>()
 const emit = defineEmits(['close', 'saved'])
 const dictStore = useDictStore()
 const taskStore = useTaskStore()
+const planStore = usePlanStore()
 
 const form = ref({
   name: '',
@@ -16,7 +19,8 @@ const form = ref({
   is_important: false,
   schedule_type: 'daily',
   schedule_config: '{"interval":1}',
-  start_date: new Date().toISOString().slice(0, 10),
+  start_date: api.toLocalDateStr(new Date()),
+  end_date: '',
   preferred_time: '09:00',
   plan_id: null as string | null,
   is_active: true as boolean,
@@ -24,9 +28,11 @@ const form = ref({
 
 const saving = ref(false)
 const isEdit = ref(false)
+const showPlanDropdown = ref(false)
 
 onMounted(async () => {
   await dictStore.loadDicts()
+  await planStore.loadPlans()
   if (props.templateId) {
     isEdit.value = true
     const tpl = taskStore.templates.find(t => t.id === props.templateId)
@@ -39,6 +45,7 @@ onMounted(async () => {
       form.value.schedule_type = tpl.schedule_type
       form.value.schedule_config = tpl.schedule_config
       form.value.start_date = tpl.start_date
+      form.value.end_date = tpl.end_date || ''
       form.value.preferred_time = tpl.preferred_time
       form.value.plan_id = tpl.plan_id
       form.value.is_active = !!tpl.is_active
@@ -59,17 +66,42 @@ function setScheduleType(type: string) {
   }
 }
 
+function selectPlan(planId: string | null) {
+  form.value.plan_id = planId
+  showPlanDropdown.value = false
+}
+
+function getPlanName(id: string | null): string {
+  if (!id) return '不关联计划'
+  const p = planStore.plans.find(p => p.id === id)
+  return p ? p.name : '不关联计划'
+}
+
 async function saveTask() {
   if (!form.value.name || !form.value.assignee || !form.value.category) return
   saving.value = true
   try {
-    if (isEdit.value && props.templateId) {
-      await taskStore.updateTemplate(props.templateId, { ...form.value, is_important: form.value.is_important ? 1 : 0, is_active: form.value.is_active ? 1 : 0 })
-    } else {
-      await taskStore.createTemplate({ ...form.value, is_important: form.value.is_important ? 1 : 0 })
+    const payload = {
+      ...form.value,
+      is_important: form.value.is_important ? 1 : 0,
+      is_active: form.value.is_active ? 1 : 0,
+      end_date: form.value.end_date || null,
     }
+    if (isEdit.value && props.templateId) {
+      await taskStore.updateTemplate(props.templateId, payload)
+    } else {
+      await taskStore.createTemplate(payload)
+    }
+    await Promise.all([
+      taskStore.loadTemplates(),
+      taskStore.loadTodaySummary(),
+      taskStore.loadImportant(),
+    ])
     emit('saved')
     emit('close')
+  } catch (err) {
+    console.error('保存任务失败:', err)
+    alert('保存任务失败')
   } finally { saving.value = false }
 }
 
@@ -89,7 +121,7 @@ function getConfigLabel(): string {
 <template>
   <div class="fixed inset-0 z-30 flex">
     <div class="flex-1 bg-black/30" @click="emit('close')"></div>
-    <div class="w-[340px] bg-white shadow-2xl flex flex-col">
+    <div class="w-[360px] bg-white shadow-2xl flex flex-col">
       <div class="px-4 py-4 border-b border-gray-100 flex justify-between items-center">
         <span class="text-sm font-semibold text-[#57534e]">{{ isEdit ? '✎ 编辑任务' : '➕ 创建任务' }}</span>
         <div class="w-7 h-7 rounded-md flex items-center justify-center cursor-pointer text-base text-gray-400 border border-gray-200" @click="emit('close')">✕</div>
@@ -139,6 +171,21 @@ function getConfigLabel(): string {
           <div class="flex-1">
             <div class="text-[11px] text-gray-400 font-medium mb-1">约定时间</div>
             <input v-model="form.preferred_time" type="time" class="w-full bg-[#f8f4e8] border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#57534e] outline-none focus:border-amber-400" />
+          </div>
+        </div>
+        <div>
+          <div class="text-[11px] text-gray-400 font-medium mb-1">截止日期 <span class="text-gray-300">（可选）</span></div>
+          <input v-model="form.end_date" type="date" class="w-full bg-[#f8f4e8] border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#57534e] outline-none focus:border-amber-400" />
+        </div>
+        <div class="relative">
+          <div class="text-[11px] text-gray-400 font-medium mb-1">所属家庭计划 <span class="text-gray-300">（可选）</span></div>
+          <div class="w-full bg-[#f8f4e8] border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#57534e] outline-none cursor-pointer flex justify-between items-center" @click="showPlanDropdown = !showPlanDropdown">
+            <span :class="form.plan_id ? '' : 'text-gray-400'">{{ getPlanName(form.plan_id) }}</span>
+            <span class="text-xs text-gray-400">▾</span>
+          </div>
+          <div v-if="showPlanDropdown" class="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-10 max-h-40 overflow-y-auto">
+            <div class="px-3 py-2 text-xs cursor-pointer hover:bg-amber-50" :class="!form.plan_id ? 'bg-amber-50 text-amber-800 font-medium' : 'text-gray-500'" @click="selectPlan(null)">不关联计划</div>
+            <div v-for="plan in planStore.plans" :key="plan.id" class="px-3 py-2 text-xs cursor-pointer hover:bg-amber-50" :class="form.plan_id === plan.id ? 'bg-amber-50 text-amber-800 font-medium' : 'text-gray-500'" @click="selectPlan(plan.id)">{{ plan.name }}</div>
           </div>
         </div>
       </div>

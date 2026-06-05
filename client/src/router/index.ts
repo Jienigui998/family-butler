@@ -7,6 +7,7 @@ const router = createRouter({
     { path: '/chores', name: 'chores', component: () => import('../views/ChoresPage.vue'), children: [
       { path: 'checklist', name: 'chores-checklist', component: () => import('../views/ChoresChecklist.vue') },
       { path: 'calendar', name: 'chores-calendar', component: () => import('../views/ChoresCalendar.vue') },
+      { path: 'overdue', name: 'chores-overdue', component: () => import('../views/ChoresOverdue.vue') },
     ]},
     { path: '/plans', name: 'plans', component: () => import('../views/PlanList.vue') },
     { path: '/plans/:id', name: 'plan-detail', component: () => import('../views/PlanDetail.vue') },

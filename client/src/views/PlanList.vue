@@ -50,7 +50,7 @@ async function doDelete(deleteTasks: boolean) {
           <div class="flex-1">
             <div class="flex items-center gap-2">
               <span class="text-sm font-semibold text-[#57534e]">{{ plan.name }}</span>
-              <span class="text-[10px] bg-amber-50 rounded px-1.5 py-0.5 text-amber-700">{{ plan.status === 'in_progress' ? '进行中' : plan.status === 'pending' ? '待定' : plan.status }}</span>
+              <span class="text-[10px] bg-amber-50 rounded px-1.5 py-0.5 text-amber-700">{{ plan.status === 'in_progress' ? '进行中' : plan.status === 'completed' ? '已完成' : plan.status === 'pending' ? '待定' : plan.status }}</span>
             </div>
             <div v-if="plan.description" class="text-xs text-gray-400 mt-1 line-clamp-2">{{ plan.description }}</div>
             <div class="flex items-center gap-3 mt-2 flex-wrap">

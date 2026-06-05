@@ -71,14 +71,17 @@ function regenerateFutureInstances(templateId) {
   const template = db.prepare('SELECT * FROM task_template WHERE id = ?').get(templateId);
   if (!template) return;
   const todayStr = todayLocal();
-  db.prepare('DELETE FROM task_daily_instance WHERE template_id = ? AND instance_date > ?').run(templateId, todayStr);
+  db.prepare('DELETE FROM task_daily_instance WHERE template_id = ? AND instance_date > ? AND is_completed = 0').run(templateId, todayStr);
   if (!template.is_active) return;
   const dates = generateInstanceDates(template);
   const insertInstance = db.prepare('INSERT INTO task_daily_instance (id, template_id, instance_date, created_by_id, created_by_name, updated_by_id, updated_by_name) VALUES (?, ?, ?, ?, ?, ?, ?)');
   const insertMany = db.transaction((items) => {
     for (const date of items) {
       if (date > todayStr) {
-        insertInstance.run(uuidv4(), templateId, date, template.created_by_id, template.created_by_name, template.updated_by_id, template.updated_by_name);
+        const existing = db.prepare('SELECT id FROM task_daily_instance WHERE template_id = ? AND instance_date = ?').get(templateId, date);
+        if (!existing) {
+          insertInstance.run(uuidv4(), templateId, date, template.created_by_id, template.created_by_name, template.updated_by_id, template.updated_by_name);
+        }
       }
     }
   });
@@ -96,10 +99,13 @@ router.get('/templates', (req, res) => {
 
 router.post('/templates', (req, res) => {
   try {
-    const { name, description, assignee, category, is_important = 0, plan_id, schedule_type = 'daily', schedule_config = '{"interval":1}', start_date, preferred_time = '09:00', is_active = 1 } = req.body;
+    const { name, description, assignee, category, is_important = 0, plan_id, schedule_type = 'daily', schedule_config = '{"interval":1}', start_date, end_date, preferred_time = '09:00', is_active = 1 } = req.body;
+    // 布尔值转数字（better-sqlite3 不支持绑定布尔值）
+    const imp = Number(is_important);
+    const act = Number(is_active);
     if (!name || !assignee || !category || !start_date) return res.status(400).json({ error: '缺少必填字段' });
     const id = uuidv4();
-    db.prepare('INSERT INTO task_template (id, name, description, assignee, category, is_important, plan_id, schedule_type, schedule_config, start_date, preferred_time, is_active, created_by_id, created_by_name, updated_by_id, updated_by_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(id, name, description || '', assignee, category, is_important, plan_id || null, schedule_type, typeof schedule_config === 'string' ? schedule_config : JSON.stringify(schedule_config), start_date, preferred_time, is_active, req.audit.userId, req.audit.userName, req.audit.userId, req.audit.userName);
+    db.prepare('INSERT INTO task_template (id, name, description, assignee, category, is_important, plan_id, schedule_type, schedule_config, start_date, end_date, preferred_time, is_active, created_by_id, created_by_name, updated_by_id, updated_by_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(id, name, description || '', assignee, category, imp, plan_id || null, schedule_type, typeof schedule_config === 'string' ? schedule_config : JSON.stringify(schedule_config), start_date, end_date || null, preferred_time, act, req.audit.userId, req.audit.userName, req.audit.userId, req.audit.userName);
     const template = db.prepare('SELECT * FROM task_template WHERE id = ?').get(id);
     const dates = generateInstanceDates(template);
     const insertInstance = db.prepare('INSERT INTO task_daily_instance (id, template_id, instance_date, created_by_id, created_by_name, updated_by_id, updated_by_name) VALUES (?, ?, ?, ?, ?, ?, ?)');
@@ -107,7 +113,8 @@ router.post('/templates', (req, res) => {
     insertMany(dates);
     res.json({ data: { id } });
   } catch (err) {
-    res.status(500).json({ error: '创建任务模板失败' });
+    console.error('创建任务模板失败:', err);
+    res.status(500).json({ error: '创建任务模板失败: ' + err.message });
   }
 });
 
@@ -160,22 +167,85 @@ router.delete('/templates/:id', (req, res) => {
 
 router.get('/instances', (req, res) => {
   try {
-    const { start_date, end_date, page = 1, page_size = 10 } = req.query;
+    const { page = 1, page_size = 100, date, status = 'pending' } = req.query;
     const todayStr = todayLocal();
-    let queryStart = start_date || todayStr;
-    let queryEnd = end_date;
-    if (!queryEnd && !start_date) {
-      const start = new Date(todayStr + 'T00:00:00');
-      start.setDate(start.getDate() + (page - 1) * page_size);
-      queryStart = toLocalDateStr(start);
-      const end = new Date(start);
-      end.setDate(end.getDate() + page_size - 1);
-      queryEnd = toLocalDateStr(end);
+
+    if (date) {
+      let q = "SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.is_important, t.plan_id FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date = ? AND t.is_active = 1";
+      if (status === 'pending') q += " AND i.is_completed = 0";
+      q += " ORDER BY t.preferred_time";
+      const instances = db.prepare(q).all(date);
+      const stats = db.prepare("SELECT COUNT(*) as total, SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END) as done FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date = ? AND t.is_active = 1").get(date);
+      return res.json({ data: instances, date_mode: true, date, date_stats: { [date]: { total: stats.total, done: stats.done || 0 } } });
     }
-    const instances = db.prepare('SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.is_important, t.plan_id FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date BETWEEN ? AND ? AND t.is_active = 1 ORDER BY i.instance_date, t.preferred_time').all(queryStart, queryEnd);
-    res.json({ data: instances, start_date: queryStart, end_date: queryEnd });
+
+    const offset = (Number(page) - 1) * Number(page_size);
+    let whereExtra = status === 'pending' ? ' AND i.is_completed = 0' : '';
+    let countSql = "SELECT COUNT(*) as total FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date >= ? AND t.is_active = 1" + whereExtra;
+    const { total } = db.prepare(countSql).get(todayStr);
+    let dataSql = "SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.is_important, t.plan_id FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date >= ? AND t.is_active = 1" + whereExtra + " ORDER BY i.instance_date, t.preferred_time LIMIT ? OFFSET ?";
+    const instances = db.prepare(dataSql).all(todayStr, Number(page_size), Number(offset));
+
+    // 查询每日期真实的完成统计（不受 status 筛选影响）
+    let minDate = todayStr;
+    let maxDate = todayStr;
+    if (instances.length > 0) {
+      minDate = instances[0].instance_date;
+      maxDate = instances[instances.length - 1].instance_date;
+    }
+    const statsRows = db.prepare("SELECT instance_date, COUNT(*) as total, SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END) as done FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date BETWEEN ? AND ? AND t.is_active = 1 GROUP BY i.instance_date").all(minDate, maxDate);
+    const date_stats = {};
+    for (const row of statsRows) {
+      date_stats[row.instance_date] = { total: row.total, done: row.done || 0 };
+    }
+
+    res.json({ data: instances, total, page: Number(page), page_size: Number(page_size), has_more: (offset + instances.length) < total, date_stats });
   } catch (err) {
     res.status(500).json({ error: '查询每日实例失败' });
+  }
+});
+
+router.get('/overdue', (req, res) => {
+  try {
+    const { page = 1, page_size = 10, date } = req.query;
+    const todayStr = todayLocal();
+
+    if (date) {
+      const instances = db.prepare("SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.is_important, t.plan_id FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date = ? AND t.is_active = 1 ORDER BY t.preferred_time").all(date);
+      return res.json({ data: instances, date_mode: true, date });
+    }
+
+    const offset = (Number(page) - 1) * Number(page_size);
+    const endDate = new Date(todayStr + 'T00:00:00');
+    endDate.setDate(endDate.getDate() - 1);
+    const endStr = toLocalDateStr(endDate);
+    const startDate = new Date(endDate);
+    startDate.setDate(startDate.getDate() - Number(page_size) + 1);
+    const startStr = toLocalDateStr(startDate);
+
+    // 只查询有未完成任务的那些日期
+    const countSql = "SELECT COUNT(DISTINCT i.instance_date) as total FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date BETWEEN ? AND ? AND i.instance_date < ? AND t.is_active = 1 AND i.is_completed = 0";
+    const { total } = db.prepare(countSql).get(startStr, endStr, todayStr);
+
+    // 全部日期的总天数（给首页摘要用）
+    const allTotalResult = db.prepare("SELECT COUNT(DISTINCT i.instance_date) as total FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date < ? AND t.is_active = 1 AND i.is_completed = 0").get(todayStr);
+    const allTotal = allTotalResult.total;
+
+    // 先找出有未完成任务的日期
+    const overdueDates = db.prepare("SELECT DISTINCT i.instance_date FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date BETWEEN ? AND ? AND i.instance_date < ? AND t.is_active = 1 AND i.is_completed = 0 ORDER BY i.instance_date DESC").all(startStr, endStr, todayStr);
+
+    let instances = [];
+    if (overdueDates.length > 0) {
+      const dateList = overdueDates.map(r => r.instance_date);
+      const placeholders = dateList.map(() => '?').join(',');
+      instances = db.prepare(`SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.is_important, t.plan_id FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date IN (${placeholders}) AND t.is_active = 1 ORDER BY i.instance_date DESC, t.preferred_time`).all(...dateList);
+    }
+
+    const hasEarlier = db.prepare("SELECT COUNT(DISTINCT i.instance_date) as c FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date < ? AND t.is_active = 1 AND i.is_completed = 0").get(startStr);
+    res.json({ data: instances, start_date: startStr, end_date: endStr, total, all_total: allTotal, has_more: hasEarlier.c > 0 });
+  } catch (err) {
+    console.error('查询未办告警失败:', err);
+    res.status(500).json({ error: '查询未办告警失败' });
   }
 });
 
