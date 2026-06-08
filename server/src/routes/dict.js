@@ -46,7 +46,8 @@ router.post('/', (req, res) => {
       req.audit.userId, req.audit.userName, req.audit.userId, req.audit.userName);
     res.json({ data: { id, dict_type, dict_id, dict_name, sort_order } });
   } catch (err) {
-    res.status(500).json({ error: '创建字典项失败' });
+    console.error('创建字典项失败:', err.message);
+    res.status(500).json({ error: '创建字典项失败: ' + err.message });
   }
 });
 

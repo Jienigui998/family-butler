@@ -4,3 +4,5 @@ data/
 *.db
 .superpowers/
 .DS_Store
+client/dist/
+.env

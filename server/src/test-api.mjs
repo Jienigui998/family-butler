@@ -24,7 +24,8 @@ async function api(path, options = {}) {
 
 describe('API 测试', () => {
   before(async () => {
-    const dbPath = path.join(__dirname, '../data/family-butler.db');
+    const dbName = process.env.DB_MODE === 'test' ? 'test-family-butler.db' : 'family-butler.db';
+    const dbPath = path.join(__dirname, '../data', dbName);
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
     try { fs.unlinkSync(dbPath); } catch {}
 
@@ -32,6 +33,7 @@ describe('API 测试', () => {
       server = spawn('node', ['src/index.js'], {
         cwd: path.join(__dirname, '..'),
         stdio: 'pipe',
+        env: { ...process.env, DB_MODE: 'test' },
       });
       setTimeout(resolve, 2000);
     });
