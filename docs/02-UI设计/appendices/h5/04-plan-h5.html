@@ -1,0 +1,139 @@
+<!--
+  H5 移动端家庭计划页设计原型
+  基于 Web 端家庭计划页的移动端适配
+  最后更新：2026-07-22
+-->
+<div style="max-width:428px;margin:0 auto;background:#f8f4e8;min-height:740px;font-family:system-ui,-apple-system,sans-serif;color:#57534e;position:relative;overflow:hidden">
+
+  <!-- ===== 顶栏 ===== -->
+  <div style="background:white;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f0ede6;position:sticky;top:0;z-index:10">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-size:14px;cursor:pointer">‹</span>
+      <span style="font-size:15px;font-weight:600;color:#57534e">📋 家庭计划</span>
+    </div>
+    <div style="padding:6px 14px;background:#fbbf24;border-radius:8px;font-size:12px;color:white;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:4px;box-shadow:0 2px 4px rgba(251,191,36,0.3)">➕ 新建</div>
+  </div>
+
+  <!-- ===== 内容区 ===== -->
+  <div style="padding:10px 16px 80px;overflow-y:auto">
+
+    <!-- 状态筛选 -->
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <div style="flex:1;padding:6px 0;background:#fbbf24;border-radius:6px;text-align:center;font-size:11px;color:white;font-weight:500;cursor:pointer">全部 (3)</div>
+      <div style="flex:1;padding:6px 0;background:white;border:1px solid #e5e7eb;border-radius:6px;text-align:center;font-size:11px;color:#a8a29e;cursor:pointer">进行中 (2)</div>
+      <div style="flex:1;padding:6px 0;background:white;border:1px solid #e5e7eb;border-radius:6px;text-align:center;font-size:11px;color:#a8a29e;cursor:pointer">已完成 (1)</div>
+    </div>
+
+    <!-- 计划卡片列表 -->
+    <div style="display:flex;flex-direction:column;gap:10px">
+
+      <!-- 计划卡片 - 进行中 -->
+      <div style="background:white;border-radius:10px;padding:14px;border:1px solid #e5e7eb;box-shadow:0 1px 3px rgba(0,0,0,0.04)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:6px">
+              <span style="font-size:14px;font-weight:600;color:#57534e">📚 开学准备</span>
+              <span style="font-size:9px;background:#fef3c7;border-radius:4px;padding:1px 6px;color:#92400e">进行中</span>
+              <span style="font-size:9px;background:#fff5f5;border-radius:4px;padding:1px 6px;color:#ef4444">紧急</span>
+            </div>
+            <div style="font-size:12px;color:#a8a29e;margin-top:4px;line-height:1.4">孩子6岁9月上小学，需要提前准备书包文具等</div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap">
+              <span style="font-size:11px;color:#f97316">⏰ 距截止 87天</span>
+              <span style="font-size:11px;color:#a8a29e">📅 截止 2026-08-31</span>
+              <span style="font-size:11px;color:#10b981">✅ 3/8</span>
+            </div>
+            <!-- 进度条 -->
+            <div style="height:4px;background:#f5f5f4;border-radius:2px;margin-top:8px;overflow:hidden">
+              <div style="width:37%;height:100%;background:#fbbf24;border-radius:2px"></div>
+            </div>
+          </div>
+        </div>
+        <!-- 操作按钮 -->
+        <div style="display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #f5f5f4">
+          <div style="flex:1;padding:8px 0;border-radius:6px;text-align:center;font-size:11px;color:#57534e;background:#f5f5f4;cursor:pointer">📋 查看详情</div>
+          <div style="width:34px;height:34px;background:#f5f5f4;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#a8a29e">✎</div>
+          <div style="width:34px;height:34px;background:#fef2f2;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#ef4444;border:1px solid #fecaca">🗑</div>
+        </div>
+      </div>
+
+      <!-- 计划卡片 - 进行中 -->
+      <div style="background:white;border-radius:10px;padding:14px;border:1px solid #e5e7eb;box-shadow:0 1px 3px rgba(0,0,0,0.04)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:6px">
+              <span style="font-size:14px;font-weight:600;color:#57534e">🏖️ 暑假出游计划</span>
+              <span style="font-size:9px;background:#fef3c7;border-radius:4px;padding:1px 6px;color:#92400e">进行中</span>
+            </div>
+            <div style="font-size:12px;color:#a8a29e;margin-top:4px;line-height:1.4">暑假带娃去海边玩，需要预订酒店和车票</div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap">
+              <span style="font-size:11px;color:#f97316">⏰ 距截止 46天</span>
+              <span style="font-size:11px;color:#a8a29e">📅 截止 2026-09-06</span>
+              <span style="font-size:11px;color:#10b981">✅ 2/5</span>
+            </div>
+            <div style="height:4px;background:#f5f5f4;border-radius:2px;margin-top:8px;overflow:hidden">
+              <div style="width:40%;height:100%;background:#fbbf24;border-radius:2px"></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #f5f5f4">
+          <div style="flex:1;padding:8px 0;border-radius:6px;text-align:center;font-size:11px;color:#57534e;background:#f5f5f4;cursor:pointer">📋 查看详情</div>
+          <div style="width:34px;height:34px;background:#f5f5f4;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#a8a29e">✎</div>
+          <div style="width:34px;height:34px;background:#fef2f2;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#ef4444;border:1px solid #fecaca">🗑</div>
+        </div>
+      </div>
+
+      <!-- 计划卡片 - 已完成 -->
+      <div style="background:#f0fdf4;border-radius:10px;padding:14px;border:1px solid #bbf7d0">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:6px">
+              <span style="font-size:14px;font-weight:600;color:#065f46">🎂 奶奶生日筹备</span>
+              <span style="font-size:9px;background:#d1fae5;border-radius:4px;padding:1px 6px;color:#065f46">已完成</span>
+            </div>
+            <div style="font-size:12px;color:#6ee7b7;margin-top:4px;line-height:1.4;text-decoration:line-through">已顺利完成奶奶生日筹备</div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap">
+              <span style="font-size:11px;color:#10b981">✅ 5/5 全部完成</span>
+              <span style="font-size:11px;color:#a8a29e">📅 已完成 2026-07-15</span>
+            </div>
+            <div style="height:4px;background:#d1fae5;border-radius:2px;margin-top:8px;overflow:hidden">
+              <div style="width:100%;height:100%;background:#10b981;border-radius:2px"></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #bbf7d0">
+          <div style="flex:1;padding:8px 0;border-radius:6px;text-align:center;font-size:11px;color:#065f46;background:#d1fae5;cursor:pointer">📋 查看详情</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FAB ===== -->
+  <div style="position:fixed;bottom:68px;right:16px;z-index:20;display:flex;flex-direction:column;align-items:center;gap:4px">
+    <div style="width:52px;height:52px;background:linear-gradient(135deg,#fbbf24,#fb923c);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(251,191,36,0.4);cursor:pointer;font-size:26px;color:white;font-weight:300">+</div>
+    <div style="font-size:9px;color:#a8a29e;text-align:center">创建</div>
+  </div>
+
+  <!-- ===== 底部标签栏 ===== -->
+  <div style="position:fixed;bottom:0;left:0;right:0;max-width:428px;margin:0 auto;background:white;border-top:1px solid #f0ede6;display:flex;z-index:20;padding:4px 0 6px">
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer">
+      <span style="font-size:20px">🏠</span>
+      <span style="font-size:10px;color:#a8a29e">首页</span>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer">
+      <span style="font-size:20px">🧹</span>
+      <span style="font-size:10px;color:#a8a29e">家务</span>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer">
+      <span style="font-size:20px">🗓️</span>
+      <span style="font-size:10px;color:#a8a29e">日历</span>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer">
+      <span style="font-size:20px;font-weight:600">📋</span>
+      <span style="font-size:10px;font-weight:600;color:#fbbf24">计划</span>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer">
+      <span style="font-size:20px">⚙️</span>
+      <span style="font-size:10px;color:#a8a29e">设置</span>
+    </div>
+  </div>
+</div>

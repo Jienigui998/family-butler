@@ -1,0 +1,175 @@
+<script setup lang="ts">
+import { ref, onMounted, computed } from 'vue'
+import { useTaskStore, type DailyInstance } from '../../stores/task'
+import { useDictStore } from '../../stores/dict'
+import CreateBottomSheet from '../../components/h5/CreateBottomSheet.vue'
+import { formatScheduleLabel } from '../../utils/schedule-label'
+
+const taskStore = useTaskStore()
+const dictStore = useDictStore()
+
+const currentPage = ref(1)
+const pageSize = 10
+const totalDates = ref(0)
+const editingTemplateId = ref<string | null>(null)
+const jumpDate = ref('')
+const dateMode = ref(false)
+const currentFilterDate = ref('')
+const hasMoreData = ref(true)
+
+const groupedByDate = computed(() => {
+  const groups: Record<string, DailyInstance[]> = {}
+  for (const inst of taskStore.instances) {
+    if (!groups[inst.instance_date]) groups[inst.instance_date] = []
+    groups[inst.instance_date].push(inst)
+  }
+  return groups
+})
+
+const dateKeys = computed(() => Object.keys(groupedByDate.value).sort().reverse())
+
+function getCategoryLabel(cat: string): string {
+  const found = dictStore.categories.find(c => c.dict_id === cat)
+  return found ? found.dict_name : cat
+}
+
+function getAssigneeLabel(ass: string): string {
+  const found = dictStore.assignees.find(a => a.dict_id === ass)
+  return found ? found.dict_name : ass
+}
+
+const weekDayNames = ['日','一','二','三','四','五','六']
+
+function formatDateDisplay(dateStr: string) {
+  const d = new Date(dateStr + 'T00:00:00')
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 周${weekDayNames[d.getDay()]}`
+}
+
+function formatCompletedTime(val: string | null): string {
+  if (!val) return ''
+  if (val.length <= 5) return val
+  try {
+    return new Date(val).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false })
+  } catch { return val.slice(11, 16) }
+}
+
+function getDateProgress(dateStr: string) {
+  const items = groupedByDate.value[dateStr] || []
+  const total = items.length
+  const done = items.filter(i => i.is_completed).length
+  return { total, done }
+}
+
+async function loadPage(page: number) {
+  if (page < 1) return
+  dateMode.value = false
+  currentFilterDate.value = ''
+  currentPage.value = page
+  const res = await taskStore.loadOverduePage(page, pageSize)
+  totalDates.value = res.total
+  hasMoreData.value = res.has_more
+}
+
+async function toggleComplete(inst: DailyInstance) {
+  const res = await taskStore.toggleInstance(inst.id)
+  inst.is_completed = res.is_completed
+  inst.completed_at = res.completed_at
+  if (dateMode.value && currentFilterDate.value) {
+    await taskStore.loadOverdueByDate(currentFilterDate.value)
+  } else {
+    await loadPage(currentPage.value)
+  }
+}
+
+function openEdit(inst: DailyInstance) {
+  editingTemplateId.value = inst.template_id
+}
+
+function onEditSaved() {
+  editingTemplateId.value = null
+  if (dateMode.value && currentFilterDate.value) {
+    taskStore.loadOverdueByDate(currentFilterDate.value)
+  } else {
+    loadPage(currentPage.value)
+  }
+}
+
+async function jumpToDate() {
+  if (!jumpDate.value) return
+  dateMode.value = true
+  currentFilterDate.value = jumpDate.value
+  await taskStore.loadOverdueByDate(jumpDate.value)
+}
+
+function resetView() {
+  jumpDate.value = ''
+  loadPage(1)
+}
+
+onMounted(async () => {
+  await dictStore.loadDicts()
+  await taskStore.loadTemplates()
+  await loadPage(1)
+})
+</script>
+
+<template>
+  <div class="flex flex-col h-full bg-[#f8f4e8]">
+    <!-- 顶栏 -->
+    <div class="bg-white border-b border-gray-200 px-3 py-2.5">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-sm font-semibold text-[#57534e]">🚨 未办告警</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1 bg-[#f8f4e8] border border-gray-200 rounded-lg px-2 py-1.5 cursor-pointer shrink-0">
+          <input v-model="jumpDate" type="date" class="w-[120px] bg-transparent text-xs text-[#57534e] outline-none" />
+        </div>
+        <div class="shrink-0 px-2.5 py-1.5 bg-amber-400 rounded-md text-xs text-white font-medium cursor-pointer" @click="jumpToDate()">跳转</div>
+        <div class="shrink-0 px-2.5 py-1.5 bg-white border border-amber-400 rounded-md text-xs text-amber-600 font-medium cursor-pointer" @click="resetView()">重置</div>
+        <div class="text-[10px] text-gray-400 ml-auto">{{ dateMode ? `📅 ${currentFilterDate}` : `第 ${currentPage} 页` }}</div>
+      </div>
+    </div>
+
+    <!-- 列表 -->
+    <div class="flex-1 overflow-y-auto px-3 py-2">
+      <div v-if="!dateMode" class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3">📌 以下日期存在未完成的待办任务</div>
+      <div v-if="dateMode && taskStore.instances.length === 0" class="text-xs text-gray-300 text-center py-8 border-dashed border border-gray-200 rounded">📅 {{ currentFilterDate }} 没有待办任务</div>
+      <div v-for="dateStr in dateKeys" :key="dateStr" class="mb-3">
+        <div class="text-sm font-semibold text-amber-800 mb-1.5 flex items-center gap-2">
+          {{ formatDateDisplay(dateStr) }}
+          <span class="text-[10px] text-gray-400 font-normal bg-gray-100 rounded px-1.5 py-0.5">完成 {{ getDateProgress(dateStr).done }}/{{ getDateProgress(dateStr).total }}</span>
+          <span v-if="getDateProgress(dateStr).done < getDateProgress(dateStr).total" class="text-[10px] text-red-500 font-normal">⚠ 未完成</span>
+        </div>
+        <div v-for="inst in groupedByDate[dateStr]" :key="inst.id" class="rounded-lg px-3 py-2.5 mb-1.5 border" :class="inst.is_completed ? 'bg-green-50 border-green-200' : 'bg-white border-red-200'">
+          <div class="flex items-start gap-2.5">
+            <div class="w-5 h-5 rounded flex items-center justify-center shrink-0 cursor-pointer mt-0.5" :class="inst.is_completed ? 'bg-emerald-500 text-white text-[11px]' : 'border-2 border-red-400'" @click="toggleComplete(inst)">{{ inst.is_completed ? '✓' : '' }}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start gap-1">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span v-if="inst.is_important && !inst.is_completed" class="text-[10px] text-white bg-red-500 rounded px-1.5 py-0.5 font-medium">重要</span>
+                    <span class="text-sm font-medium" :class="inst.is_completed ? 'text-emerald-800 line-through' : (inst.is_important ? 'text-red-800 font-semibold' : 'text-[#57534e]')">{{ inst.name }}</span>
+                  </div>
+                  <div v-if="inst.description" class="text-[11px] text-gray-400 mt-0.5">{{ inst.description }}</div>
+                  <div class="text-[11px] text-gray-400 mt-1 flex gap-2 flex-wrap">
+                    <span>{{ getAssigneeLabel(inst.assignee) }}</span>
+                    <span>⏰ {{ inst.preferred_time }}</span>
+                    <span class="bg-amber-50 rounded px-1.5 py-0.5 text-amber-700">{{ formatScheduleLabel(inst.schedule_type, inst.schedule_config) }} · {{ getCategoryLabel(inst.category) }}</span>
+                    <span v-if="inst.is_completed && inst.completed_at" class="text-emerald-600">✓ {{ formatCompletedTime(inst.completed_at) }} 完成</span>
+                  </div>
+                </div>
+                <div class="w-7 h-7 rounded-md flex items-center justify-center cursor-pointer text-sm shrink-0 bg-amber-50 text-amber-500" @click="openEdit(inst)">✎</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div v-if="!dateMode && taskStore.instances.length === 0 && !hasMoreData" class="text-xs text-gray-300 text-center py-8 border-dashed border border-gray-200 rounded">🎉 没有未完成的待办任务</div>
+      <div v-if="!dateMode && hasMoreData" class="text-center py-3">
+        <span class="text-xs text-amber-400 font-medium cursor-pointer" @click="loadPage(currentPage + 1)">加载更多 ›</span>
+      </div>
+    </div>
+
+    <CreateBottomSheet v-if="editingTemplateId" :templateId="editingTemplateId" @close="editingTemplateId = null" @saved="onEditSaved" />
+  </div>
+</template>
