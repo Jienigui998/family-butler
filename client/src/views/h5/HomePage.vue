@@ -144,6 +144,7 @@ const cardGradients = [
 
 const activePlans = computed(() => planStore.plans.filter(p => p.status !== 'completed'))
 
+const currentSaying = { icon: '🌻', text: '"家是温暖的港湾，日子是细水长流的诗。"', sub: '☀️ 今天也是充满阳光的一天' }
 const monthDayNames = ['一','二','三','四','五','六','日']
 
 onMounted(async () => {
