@@ -47,6 +47,11 @@ function onEditSaved() {
   loadPage(currentPage.value)
 }
 
+function formatDaysLeft(dueDate: string): string {
+  const days = Math.ceil((new Date(dueDate).getTime() - Date.now()) / 86400000)
+  return days >= 0 ? `倒计时 ${days}天` : `已过${-days}天`
+}
+
 function getAssigneeName(assigneeId: string, assigneeName: string): string {
   return assigneeName || assigneeId
 }
@@ -81,13 +86,13 @@ function formatCompletedTime(val: string | null): string {
     <div class="bg-white rounded-xl p-4 border border-gray-200 mb-3">
       <div class="flex items-center gap-2">
         <span class="text-base font-semibold text-[#57534e]">{{ planStore.currentPlan.name }}</span>
-        <span class="text-[10px] bg-amber-50 rounded px-1.5 py-0.5 text-amber-700">{{ planStore.currentPlan.status === 'in_progress' ? '进行中' : planStore.currentPlan.status === 'completed' ? '已完成' : planStore.currentPlan.status === 'pending' ? '待定' : planStore.currentPlan.status }}</span>
+        <span class="text-[10px] rounded px-1.5 py-0.5" :class="planStore.currentPlan.status === 'in_progress' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-600'">{{ planStore.currentPlan.status === 'in_progress' ? '进行中' : planStore.currentPlan.status === 'completed' ? '已完成' : planStore.currentPlan.status === 'pending' ? '待定' : planStore.currentPlan.status }}</span>
       </div>
       <div v-if="planStore.currentPlan.description" class="text-xs text-gray-400 mt-1">{{ planStore.currentPlan.description }}</div>
       <div class="flex items-center gap-3 mt-2">
-        <span v-if="planStore.currentPlan.due_date" class="text-[11px] text-orange-500">⏰ 倒计时 {{ Math.ceil((new Date(planStore.currentPlan.due_date).getTime() - Date.now()) / 86400000) }} 天</span>
+        <span v-if="planStore.currentPlan.due_date" class="text-[11px]" :class="new Date(planStore.currentPlan.due_date).getTime() < Date.now() ? 'text-red-500' : 'text-orange-500'">⏰ {{ formatDaysLeft(planStore.currentPlan.due_date) }}</span>
         <span class="text-[11px] text-gray-400">📅 {{ planStore.currentPlan.due_date || '待定' }}</span>
-        <span class="text-[11px] text-emerald-600">✅ {{ planStore.currentPlan.task_done_count }} / {{ planStore.currentPlan.task_count }}</span>
+        <span class="text-[11px] text-emerald-600">{{ planStore.currentPlan.task_done_count >= planStore.currentPlan.task_count ? '✅' : '📝' }} {{ planStore.currentPlan.task_done_count }} / {{ planStore.currentPlan.task_count }}</span>
       </div>
       <div class="h-1.5 bg-gray-100 rounded-full mt-2 overflow-hidden">
         <div class="h-full bg-amber-400 rounded-full" :style="{ width: `${(planStore.currentPlan.task_done_count / Math.max(planStore.currentPlan.task_count, 1)) * 100}%` }"></div>

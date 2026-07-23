@@ -26,7 +26,7 @@ function generateInstanceDates(template) {
   const maxDate = new Date();
   maxDate.setDate(maxDate.getDate() + 90);
   maxDate.setHours(0, 0, 0, 0);
-  const limit = endDate && endDate < maxDate ? endDate : maxDate;
+  const limit = endDate ? endDate : maxDate;
   let current = new Date(Math.max(startDate.getTime(), today.getTime()));
   current.setHours(0, 0, 0, 0);
   while (current <= limit) {
@@ -180,7 +180,7 @@ router.delete('/templates/:id', (req, res) => {
 
 router.get('/instances', (req, res) => {
   try {
-    const { page = 1, page_size = 100, date, status = 'pending' } = req.query;
+    const { page = 1, page_size = 100, date, status = 'pending', direction } = req.query;
     const todayStr = todayLocal();
 
     if (date) {
@@ -197,9 +197,13 @@ router.get('/instances', (req, res) => {
     const offset = (Number(page) - 1) * Number(page_size);
     let whereExtra = status === 'pending' ? ' AND i.is_completed = 0' : '';
     let activeFilter = status === 'all' ? '' : ' AND t.is_active = 1';
-    let countSql = "SELECT COUNT(*) as total FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date >= ?" + activeFilter + whereExtra;
+
+    // direction=past 时查当天+过去的待办（首页未办告警概览用），默认查当天+未来的
+    const dateOp = direction === 'past' ? '<=' : '>=';
+
+    let countSql = "SELECT COUNT(*) as total FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date " + dateOp + " ?" + activeFilter + whereExtra;
     const { total } = db.prepare(countSql).get(todayStr);
-    let dataSql = "SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.schedule_config, t.is_important, t.plan_id, t.is_active FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date >= ?" + activeFilter + whereExtra + " ORDER BY i.instance_date, t.preferred_time LIMIT ? OFFSET ?";
+    let dataSql = "SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.schedule_config, t.is_important, t.plan_id, t.is_active FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date " + dateOp + " ?" + activeFilter + whereExtra + " ORDER BY i.instance_date, t.preferred_time LIMIT ? OFFSET ?";
     const instances = db.prepare(dataSql).all(todayStr, Number(page_size), Number(offset));
 
     // 查询每日期真实的完成统计
@@ -233,23 +237,13 @@ router.get('/overdue', (req, res) => {
     }
 
     const offset = (Number(page) - 1) * Number(page_size);
-    const endDate = new Date(todayStr + 'T00:00:00');
-    endDate.setDate(endDate.getDate() - 1);
-    const endStr = toLocalDateStr(endDate);
-    const startDate = new Date(endDate);
-    startDate.setDate(startDate.getDate() - Number(page_size) + 1);
-    const startStr = toLocalDateStr(startDate);
-
-    // 只查询有未完成任务的那些日期
-    const countSql = "SELECT COUNT(DISTINCT i.instance_date) as total FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date BETWEEN ? AND ? AND i.instance_date < ? AND t.is_active = 1 AND i.is_completed = 0";
-    const { total } = db.prepare(countSql).get(startStr, endStr, todayStr);
 
     // 全部日期的总天数（给首页摘要用）
     const allTotalResult = db.prepare("SELECT COUNT(DISTINCT i.instance_date) as total FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date < ? AND t.is_active = 1 AND i.is_completed = 0").get(todayStr);
     const allTotal = allTotalResult.total;
 
-    // 先找出有未完成任务的日期
-    const overdueDates = db.prepare("SELECT DISTINCT i.instance_date FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date BETWEEN ? AND ? AND i.instance_date < ? AND t.is_active = 1 AND i.is_completed = 0 ORDER BY i.instance_date DESC").all(startStr, endStr, todayStr);
+    // 获取当前页的未办日期列表（基于实际数据分页，不基于固定日期范围）
+    const overdueDates = db.prepare("SELECT DISTINCT i.instance_date FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date < ? AND t.is_active = 1 AND i.is_completed = 0 ORDER BY i.instance_date DESC LIMIT ? OFFSET ?").all(todayStr, Number(page_size), offset);
 
     let instances = [];
     if (overdueDates.length > 0) {
@@ -258,8 +252,15 @@ router.get('/overdue', (req, res) => {
       instances = db.prepare(`SELECT i.*, t.name, t.description, t.assignee, t.category, t.preferred_time, t.schedule_type, t.schedule_config, t.is_important, t.plan_id FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date IN (${placeholders}) AND t.is_active = 1 ORDER BY i.instance_date DESC, t.preferred_time`).all(...dateList);
     }
 
-    const hasEarlier = db.prepare("SELECT COUNT(DISTINCT i.instance_date) as c FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date < ? AND t.is_active = 1 AND i.is_completed = 0").get(startStr);
-    res.json({ data: instances, start_date: startStr, end_date: endStr, total, all_total: allTotal, has_more: hasEarlier.c > 0 });
+    // 计算总页数：有多少个有未办任务的日期
+    const { total } = allTotalResult;
+
+    // 检查是否还有更多页
+    const nextOffset = offset + Number(page_size);
+    const hasMoreResult = db.prepare("SELECT COUNT(DISTINCT i.instance_date) as c FROM task_daily_instance i JOIN task_template t ON i.template_id = t.id WHERE i.instance_date < ? AND t.is_active = 1 AND i.is_completed = 0").get(todayStr);
+    const hasMore = hasMoreResult.c > nextOffset;
+
+    res.json({ data: instances, total, all_total: allTotal, has_more: hasMore });
   } catch (err) {
     console.error('查询未办告警失败:', err);
     res.status(500).json({ error: '查询未办告警失败' });
@@ -323,17 +324,49 @@ router.get('/today-summary', (req, res) => {
 
 router.get('/important', (req, res) => {
   try {
-    const templates = db.prepare('SELECT * FROM task_template WHERE is_important = 1 AND is_active = 1 ORDER BY start_date').all();
+    const todayStr = todayLocal();
     const today = new Date();
     today.setHours(0, 0, 0, 0);
+
+    const templates = db.prepare('SELECT * FROM task_template WHERE is_important = 1 AND is_active = 1').all();
+
     const importantItems = templates.map(t => {
       const start = new Date(t.start_date + 'T00:00:00');
       const diffDays = Math.ceil((start - today) / (24 * 60 * 60 * 1000));
       const taskCount = db.prepare('SELECT COUNT(*) as count FROM task_daily_instance WHERE template_id = ? AND instance_date >= ?').get(t.id, t.start_date);
-      return { ...t, days_remaining: diffDays, task_count: taskCount.count };
+      // 今天之前（不含今天）的未完成实例数 = 真正过期
+      const { before_today } = db.prepare("SELECT COUNT(*) as before_today FROM task_daily_instance WHERE template_id = ? AND instance_date < ? AND is_completed = 0").get(t.id, todayStr);
+      // 今天当天的未完成实例数 = 今日待办
+      const { today_pending } = db.prepare("SELECT COUNT(*) as today_pending FROM task_daily_instance WHERE template_id = ? AND instance_date = ? AND is_completed = 0").get(t.id, todayStr);
+      // 今天的实例总数（含已完成的）
+      const { today_total } = db.prepare("SELECT COUNT(*) as today_total FROM task_daily_instance WHERE template_id = ? AND instance_date = ?").get(t.id, todayStr);
+      // 最近的一个待办实例日期
+      const nextRow = db.prepare("SELECT MIN(instance_date) as next_date FROM task_daily_instance WHERE template_id = ? AND is_completed = 0").get(t.id);
+      const next_pending_date = nextRow?.next_date || null;
+      return { ...t, days_remaining: diffDays, task_count: taskCount.count, pending_before_today: before_today, pending_today: today_pending, today_total, next_pending_date };
     });
-    res.json({ data: importantItems });
+
+    // 过滤：已过期且今天也没有待办、未来也没有待办的，排除掉
+    const filtered = importantItems.filter(t => {
+      if (t.days_remaining > 0) return true; // 未来的全部保留
+      // 已过期的：有历史未办 或 今天有待办 才保留（未来有实例但无待办不保留）
+      return t.pending_before_today > 0 || t.pending_today > 0;
+    });
+
+    filtered.sort((a, b) => {
+      // 有历史过期未办的最紧急
+      const aOverdue = a.pending_before_today > 0 ? 0 : 1;
+      const bOverdue = b.pending_before_today > 0 ? 0 : 1;
+      if (aOverdue !== bOverdue) return aOverdue - bOverdue;
+      // 都有历史过期，按过期天数倒序
+      if (a.pending_before_today > 0 && b.pending_before_today > 0) return a.days_remaining - b.days_remaining;
+      // 都未来按日期升序
+      return a.start_date.localeCompare(b.start_date);
+    });
+
+    res.json({ data: filtered });
   } catch (err) {
+    console.error('查询重要提醒失败:', err);
     res.status(500).json({ error: '查询重要提醒失败' });
   }
 });

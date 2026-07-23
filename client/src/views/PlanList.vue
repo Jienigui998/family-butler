@@ -12,6 +12,11 @@ const deleteConfirm = ref<{ plan: any, show: boolean }>({ plan: null, show: fals
 
 onMounted(async () => { await planStore.loadPlans() })
 
+function formatDaysLeft(dueDate: string): string {
+  const days = Math.ceil((new Date(dueDate).getTime() - Date.now()) / 86400000)
+  return days >= 0 ? `倒计时 ${days}天` : `已过${-days}天`
+}
+
 function viewDetail(id: string) { router.push(`/plans/${id}`) }
 
 function openEdit(plan?: any) {
@@ -50,13 +55,13 @@ async function doDelete(deleteTasks: boolean) {
           <div class="flex-1">
             <div class="flex items-center gap-2">
               <span class="text-sm font-semibold text-[#57534e]">{{ plan.name }}</span>
-              <span class="text-[10px] bg-amber-50 rounded px-1.5 py-0.5 text-amber-700">{{ plan.status === 'in_progress' ? '进行中' : plan.status === 'completed' ? '已完成' : plan.status === 'pending' ? '待定' : plan.status }}</span>
+              <span class="text-[10px] rounded px-1.5 py-0.5" :class="plan.status === 'in_progress' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-600'">{{ plan.status === 'in_progress' ? '进行中' : plan.status === 'completed' ? '已完成' : plan.status === 'pending' ? '待定' : plan.status }}</span>
             </div>
             <div v-if="plan.description" class="text-xs text-gray-400 mt-1 line-clamp-2">{{ plan.description }}</div>
             <div class="flex items-center gap-3 mt-2 flex-wrap">
-              <span v-if="plan.due_date" class="text-[11px] text-orange-500">⏰ 距截止 {{ Math.ceil((new Date(plan.due_date).getTime() - Date.now()) / 86400000) }} 天</span>
+              <span v-if="plan.due_date" class="text-[11px]" :class="new Date(plan.due_date).getTime() < Date.now() ? 'text-red-500' : 'text-orange-500'">⏰ {{ formatDaysLeft(plan.due_date) }}</span>
               <span v-if="plan.due_date" class="text-[11px] text-gray-400">📅 截止 {{ plan.due_date }}</span>
-              <span class="text-[11px] text-emerald-600">✅ 待办 {{ plan.task_done_count }}/{{ plan.task_count }}</span>
+              <span class="text-[11px] text-emerald-600">{{ plan.task_done_count >= plan.task_count ? '✅' : '📝' }} 待办 {{ plan.task_done_count }}/{{ plan.task_count }}</span>
             </div>
             <div v-if="plan.task_count > 0" class="h-1 bg-gray-100 rounded-full mt-2 overflow-hidden">
               <div class="h-full bg-amber-400 rounded-full" :style="{ width: `${(plan.task_done_count / plan.task_count) * 100}%` }"></div>

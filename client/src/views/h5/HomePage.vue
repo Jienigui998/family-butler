@@ -123,7 +123,7 @@ async function loadOverdueSummary() {
   const res = await api.get<{ data: any[], total: number, all_total: number }>('/tasks/overdue?page=1&page_size=1')
   overdueTotal.value = res.all_total || 0
   hasOverdue.value = overdueTotal.value > 0
-  const allRes = await api.get<{ total: number }>('/tasks/instances?page=1&page_size=1&status=pending')
+  const allRes = await api.get<{ total: number }>('/tasks/instances?page=1&page_size=1&status=pending&direction=past')
   overdueTotalItems.value = allRes.total || 0
   const yesterdayStr = toLocalDateStr(new Date(Date.now() - 86400000))
   const yesterdayRes = await api.get<{ data: any[] }>(`/tasks/overdue?date=${yesterdayStr}`)
@@ -142,7 +142,8 @@ const cardGradients = [
   'linear-gradient(135deg,#60a5fa,#3b82f6)',
 ]
 
-const currentSaying = { icon: '🌻', text: '"家是温暖的港湾，日子是细水长流的诗。"', sub: '☀️ 今天也是充满阳光的一天' }
+const activePlans = computed(() => planStore.plans.filter(p => p.status !== 'completed'))
+
 const monthDayNames = ['一','二','三','四','五','六','日']
 
 onMounted(async () => {
@@ -187,13 +188,13 @@ watch([calendarYear, calendarMonth], () => {
     <!-- 倒计时横向滑动 -->
     <div class="overflow-x-auto whitespace-nowrap scrollbar-none -mx-4 px-4" style="scrollbar-width:none">
       <div class="inline-flex gap-2">
-        <div v-for="(item, idx) in taskStore.importantItems.slice(0, 5)" :key="item.id" class="inline-flex flex-col rounded-xl p-3 text-white min-w-[120px]" :style="{ background: cardGradients[idx % 5] }">
-          <div class="text-[10px] opacity-85">⏰ 倒计时</div>
+        <div v-for="(item, idx) in taskStore.importantItems.slice(0, 5)" :key="item.id" class="inline-flex flex-col rounded-xl p-3 text-white min-w-[120px]" :style="{ background: item.pending_before_today > 0 ? 'linear-gradient(135deg,#ef4444,#dc2626)' : cardGradients[idx % 5] }">
+          <div class="text-[10px] opacity-85">{{ item.pending_before_today > 0 ? '🚨 已过期' : '⏰ 倒计时' }}</div>
           <div class="text-sm font-bold mt-1 truncate">{{ item.name }}</div>
           <div class="flex items-baseline gap-1.5 mt-1.5">
-            <span class="text-2xl font-bold leading-none">{{ Math.max(0, item.days_remaining) }}</span>
-            <span class="text-[10px] opacity-80">天</span>
-            <span class="text-[9px] opacity-75 ml-auto whitespace-nowrap" v-if="item.start_date">{{ formatDateShort(item.start_date) }}</span>
+            <span class="text-2xl font-bold leading-none">{{ item.pending_before_today > 0 ? '⚠' : (item.days_remaining > 0 ? item.days_remaining : '今日') }}</span>
+            <span class="text-[10px] opacity-80">{{ item.pending_before_today > 0 ? '逾期中' : (item.days_remaining > 0 ? '天' : '') }}</span>
+            <span class="text-[9px] opacity-75 ml-auto whitespace-nowrap" v-if="item.next_pending_date">{{ formatDateShort(item.next_pending_date) }}</span>
           </div>
         </div>
       </div>
@@ -201,7 +202,7 @@ watch([calendarYear, calendarMonth], () => {
 
     <!-- 今日待办 -->
     <div class="bg-white rounded-xl p-3 border border-gray-200">
-      <div class="flex justify-between items-center mb-2">
+      <div class="flex justify-between items-center mb-2 cursor-pointer" @click="router.push('/chores/checklist')">
         <span class="text-sm font-semibold text-[#57534e]">✅ 今日待办</span>
         <span class="text-xs text-amber-500 font-medium">{{ taskStore.todaySummary.total }}项</span>
       </div>
@@ -225,11 +226,11 @@ watch([calendarYear, calendarMonth], () => {
 
     <!-- 家庭计划 -->
     <div class="bg-white rounded-xl p-3 border border-gray-200">
-      <div class="flex justify-between items-center mb-2">
+      <div class="flex justify-between items-center mb-2 cursor-pointer" @click="router.push('/plans')">
         <span class="text-sm font-semibold text-[#57534e]">📋 家庭计划</span>
-        <span class="text-xs text-amber-500 font-medium">{{ planStore.plans.length }}个</span>
+        <span class="text-xs text-amber-500 font-medium">{{ activePlans.length }}个</span>
       </div>
-      <div v-for="plan in planStore.plans.slice(0, 3)" :key="plan.id" class="py-1.5 border-b border-gray-50 last:border-b-0">
+      <div v-for="plan in activePlans.slice(0, 3)" :key="plan.id" class="py-1.5 border-b border-gray-50 last:border-b-0">
         <div class="flex items-center gap-2">
           <span class="text-sm font-medium text-[#57534e] truncate">{{ plan.name }}</span>
           <span class="text-[9px] shrink-0" :class="plan.status === 'in_progress' ? 'bg-amber-50 text-amber-700 rounded px-1.5 py-0.5' : 'bg-emerald-50 text-emerald-600 rounded px-1.5 py-0.5'">{{ plan.status === 'in_progress' ? '进行中' : '已完成' }}</span>
@@ -239,7 +240,7 @@ watch([calendarYear, calendarMonth], () => {
           <div class="h-full bg-amber-400 rounded-full" :style="{ width: `${(plan.task_done_count / plan.task_count) * 100}%` }"></div>
         </div>
       </div>
-      <div v-if="planStore.plans.length === 0" class="text-xs text-gray-300 text-center py-3 border-dashed border border-gray-200 rounded">🌱 还没有家庭计划，开始规划吧~</div>
+      <div v-if="activePlans.length === 0" class="text-xs text-gray-300 text-center py-3 border-dashed border border-gray-200 rounded">🌱 还没有家庭计划，开始规划吧~</div>
     </div>
 
     <!-- 家庭日历缩略 -->

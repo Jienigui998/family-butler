@@ -84,9 +84,7 @@ const monthCells = computed(() => getMonthGrid(calendarYear.value, calendarMonth
 const categoryTagColors: Record<string, string> = {
   cat_kitchen: 'text-amber-700 bg-amber-50',
   cat_clean: 'text-pink-700 bg-pink-50',
-  cat_bedroom: 'text-green-700 bg-green-50',
   cat_laundry: 'text-blue-700 bg-blue-50',
-  cat_garden: 'text-emerald-700 bg-emerald-50',
   cat_pet: 'text-purple-700 bg-purple-50',
 }
 
@@ -105,7 +103,7 @@ async function loadOverdueSummary() {
   const res = await api.get<{ data: any[], total: number, all_total: number }>('/tasks/overdue?page=1&page_size=1')
   overdueTotal.value = res.all_total || 0
   hasOverdue.value = overdueTotal.value > 0
-  const allRes = await api.get<{ total: number }>('/tasks/instances?page=1&page_size=1&status=pending')
+  const allRes = await api.get<{ total: number }>('/tasks/instances?page=1&page_size=1&status=pending&direction=past')
   overdueTotalItems.value = allRes.total || 0
   const yesterdayStr = toLocalDateStr(new Date(Date.now() - 86400000))
   const yesterdayRes = await api.get<{ data: any[] }>(`/tasks/overdue?date=${yesterdayStr}`)
@@ -206,6 +204,8 @@ const currentSaying = { icon: '🌻', text: '"家是温暖的港湾，日子是�
 const weekDayNames = ['周一','周二','周三','周四','周五','周六','周日']
 const monthDayNames = ['一','二','三','四','五','六','日']
 const emptyDayTexts = ['☀️','🌿','🌸','☕','🎵','🌻','🏡']
+
+const activePlans = computed(() => planStore.plans.filter(p => p.status !== 'completed'))
 </script>
 
 <template>
@@ -230,20 +230,20 @@ const emptyDayTexts = ['☀️','🌿','🌸','☕','🎵','🌻','🏡']
     </div>
 
     <div class="flex gap-2">
-      <div v-for="(item, idx) in taskStore.importantItems.slice(0, 5)" :key="item.id" class="flex-1 rounded-xl p-3 text-white min-w-0" :style="{ background: cardGradients[idx % 5] }">
-        <div class="text-[10px] opacity-85">⏰ 倒计时</div>
+      <div v-for="(item, idx) in taskStore.importantItems.slice(0, 5)" :key="item.id" class="flex-1 rounded-xl p-3 text-white min-w-0" :style="{ background: item.pending_before_today > 0 ? 'linear-gradient(135deg,#ef4444,#dc2626)' : cardGradients[idx % 5] }">
+        <div class="text-[10px] opacity-85">{{ item.pending_before_today > 0 ? '🚨 已过期' : '⏰ 倒计时' }}</div>
         <div class="text-sm font-bold mt-1 truncate">{{ item.name }}</div>
         <div class="flex items-baseline gap-2 mt-1.5">
-          <span class="text-2xl font-bold leading-none">{{ Math.max(0, item.days_remaining) }}</span>
-          <span class="text-[10px] opacity-80">天</span>
-          <span class="text-[10px] opacity-75 ml-auto" v-if="item.start_date">{{ formatDateShort(item.start_date) }}</span>
+          <span class="text-2xl font-bold leading-none">{{ item.pending_before_today > 0 ? '⚠' : (item.days_remaining > 0 ? item.days_remaining : '今日') }}</span>
+          <span class="text-[10px] opacity-80">{{ item.pending_before_today > 0 ? '逾期中' : (item.days_remaining > 0 ? '天' : '') }}</span>
+          <span class="text-[10px] opacity-75 ml-auto" v-if="item.next_pending_date">{{ formatDateShort(item.next_pending_date) }}</span>
         </div>
       </div>
     </div>
 
     <div class="flex gap-3">
       <div class="flex-1 bg-white rounded-xl p-3 border border-gray-200">
-        <div class="flex justify-between items-center mb-2">
+        <div class="flex justify-between items-center mb-2 cursor-pointer" @click="router.push('/chores/checklist')">
           <span class="font-semibold text-sm text-[#57534e]">✅ 今日待办</span>
           <span class="text-xs text-amber-500 font-medium">{{ taskStore.todaySummary.total }}项</span>
         </div>
@@ -266,17 +266,17 @@ const emptyDayTexts = ['☀️','🌿','🌸','☕','🎵','🌻','🏡']
       </div>
 
       <div class="flex-1 bg-white rounded-xl p-3 border border-gray-200">
-        <div class="flex justify-between items-center mb-2">
+        <div class="flex justify-between items-center mb-2 cursor-pointer" @click="router.push('/plans')">
           <span class="font-semibold text-sm text-[#57534e]">📋 家庭计划</span>
-          <span class="text-xs text-amber-500 font-medium">{{ planStore.plans.length }}个</span>
+          <span class="text-xs text-amber-500 font-medium">{{ activePlans.length }}个</span>
         </div>
         <div class="space-y-1.5">
-          <div v-for="plan in planStore.plans.slice(0, 3)" :key="plan.id" class="p-1.5 rounded-md" :class="plan.status === 'in_progress' ? 'bg-amber-50 border-l-3 border-amber-400' : 'bg-emerald-50 border-l-3 border-emerald-400'">
+          <div v-for="plan in activePlans.slice(0, 3)" :key="plan.id" class="p-1.5 rounded-md" :class="plan.status === 'in_progress' ? 'bg-amber-50 border-l-3 border-amber-400' : 'bg-emerald-50 border-l-3 border-emerald-400'">
             <div class="text-sm font-medium text-[#57534e]">{{ plan.name }}</div>
             <div class="text-[11px] text-gray-400">进度 {{ plan.task_done_count }}/{{ plan.task_count }}<template v-if="plan.due_date"> · 截止 {{ plan.due_date }}</template></div>
             <div v-if="plan.task_count > 0" class="h-1 bg-gray-100 rounded-full mt-1 overflow-hidden"><div class="h-full bg-amber-400 rounded-full" :style="{ width: `${(plan.task_done_count / plan.task_count) * 100}%` }"></div></div>
           </div>
-          <div v-if="planStore.plans.length === 0" class="text-xs text-gray-300 text-center py-4 border-dashed border border-gray-200 rounded">🌱 还没有家庭计划，开始规划吧~</div>
+          <div v-if="activePlans.length === 0" class="text-xs text-gray-300 text-center py-4 border-dashed border border-gray-200 rounded">🌱 还没有家庭计划，开始规划吧~</div>
         </div>
       </div>
     </div>

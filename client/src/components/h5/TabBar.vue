@@ -7,7 +7,7 @@ const router = useRouter()
 
 const tabs = [
   { icon: '🏠', label: '首页', path: '/' },
-  { icon: '🧹', label: '家务', path: '/chores/checklist' },
+  { icon: '🧹', label: '待办', path: '/chores/checklist' },
   { icon: '🗓️', label: '日历', path: '/chores/calendar' },
   { icon: '📋', label: '计划', path: '/plans' },
   { icon: '⚙️', label: '设置', path: '/config/dict' },

@@ -12,6 +12,11 @@ const editingPlanId = ref<string | null>(null)
 const deleteConfirm = ref<{ plan: FamilyPlan | null, show: boolean }>({ plan: null, show: false })
 const filterStatus = ref('all')
 
+function formatDaysLeft(dueDate: string): string {
+  const days = Math.ceil((new Date(dueDate).getTime() - Date.now()) / 86400000)
+  return days >= 0 ? `倒计时 ${days}天` : `已过${-days}天`
+}
+
 const filteredPlans = () => {
   if (filterStatus.value === 'all') return planStore.plans
   return planStore.plans.filter(p => p.status === filterStatus.value)
@@ -75,9 +80,9 @@ async function doDelete(deleteTasks: boolean) {
             </div>
             <div v-if="plan.description" class="text-xs text-gray-400 mt-1 line-clamp-2">{{ plan.description }}</div>
             <div class="flex items-center gap-2.5 mt-2 flex-wrap">
-              <span v-if="plan.due_date" class="text-[11px] text-orange-500">⏰ {{ Math.ceil((new Date(plan.due_date).getTime() - Date.now()) / 86400000) }}天</span>
+              <span v-if="plan.due_date" class="text-[11px]" :class="new Date(plan.due_date).getTime() < Date.now() ? 'text-red-500' : 'text-orange-500'">⏰ {{ formatDaysLeft(plan.due_date) }}</span>
               <span v-if="plan.due_date" class="text-[11px] text-gray-400">📅 {{ plan.due_date }}</span>
-              <span class="text-[11px] text-emerald-600">✅ {{ plan.task_done_count }}/{{ plan.task_count }}</span>
+              <span class="text-[11px] text-emerald-600">{{ plan.task_done_count >= plan.task_count ? '✅' : '📝' }} {{ plan.task_done_count }}/{{ plan.task_count }}</span>
             </div>
             <div v-if="plan.task_count > 0" class="h-1 bg-gray-100 rounded-full mt-2 overflow-hidden">
               <div class="h-full bg-amber-400 rounded-full" :style="{ width: `${(plan.task_done_count / plan.task_count) * 100}%` }"></div>

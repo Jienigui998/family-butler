@@ -115,8 +115,8 @@ function buildContent() {
       md += `**${getAssigneeLabel(assignee)}**\n\n`;
 
       for (const t of groups.pending) {
-        const important = t.is_important ? ' 🔥' : '';
-        md += `- ⬜ **${escMd(t.name)}**${important} \`${t.preferred_time.slice(0, 5)}\`\n`;
+        const important = t.is_important ? '🔥 ' : '';
+        md += `- ⬜ ${important}**${escMd(t.name)}** \`${t.preferred_time.slice(0, 5)}\`\n`;
       }
 
       for (const t of groups.done) {

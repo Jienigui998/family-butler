@@ -44,9 +44,7 @@ const selectedDateTasks = computed(() => {
 const categoryTagColors: Record<string, string> = {
   cat_kitchen: 'bg-amber-50 text-amber-700',
   cat_clean: 'bg-pink-50 text-pink-700',
-  cat_bedroom: 'bg-green-50 text-green-700',
   cat_laundry: 'bg-blue-50 text-blue-700',
-  cat_garden: 'bg-emerald-50 text-emerald-700',
   cat_pet: 'bg-purple-50 text-purple-700',
 }
 

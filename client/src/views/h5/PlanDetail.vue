@@ -12,6 +12,11 @@ const planStore = usePlanStore()
 const taskStore = useTaskStore()
 const dictStore = useDictStore()
 
+function formatDaysLeft(dueDate: string): string {
+  const days = Math.ceil((new Date(dueDate).getTime() - Date.now()) / 86400000)
+  return days >= 0 ? `倒计时 ${days}天` : `已过${-days}天`
+}
+
 const currentPage = ref(1)
 const pageSize = 50
 const editingTemplateId = ref<string | null>(null)
@@ -88,9 +93,9 @@ function formatCompletedTime(val: string | null): string {
       </div>
       <div v-if="planStore.currentPlan.description" class="text-xs text-gray-400 mt-1">{{ planStore.currentPlan.description }}</div>
       <div class="flex items-center gap-3 mt-2">
-        <span v-if="planStore.currentPlan.due_date" class="text-[11px] text-orange-500">⏰ {{ Math.ceil((new Date(planStore.currentPlan.due_date).getTime() - Date.now()) / 86400000) }} 天</span>
+        <span v-if="planStore.currentPlan.due_date" class="text-[11px]" :class="new Date(planStore.currentPlan.due_date).getTime() < Date.now() ? 'text-red-500' : 'text-orange-500'">⏰ {{ formatDaysLeft(planStore.currentPlan.due_date) }}</span>
         <span class="text-[11px] text-gray-400">📅 {{ planStore.currentPlan.due_date || '待定' }}</span>
-        <span class="text-[11px] text-emerald-600">✅ {{ planStore.currentPlan.task_done_count }} / {{ planStore.currentPlan.task_count }}</span>
+        <span class="text-[11px] text-emerald-600">{{ planStore.currentPlan.task_done_count >= planStore.currentPlan.task_count ? '✅' : '📝' }} {{ planStore.currentPlan.task_done_count }} / {{ planStore.currentPlan.task_count }}</span>
       </div>
       <div class="h-1.5 bg-gray-100 rounded-full mt-2 overflow-hidden">
         <div class="h-full bg-amber-400 rounded-full" :style="{ width: `${(planStore.currentPlan.task_done_count / Math.max(planStore.currentPlan.task_count, 1)) * 100}%` }"></div>

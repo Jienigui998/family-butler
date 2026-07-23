@@ -62,7 +62,7 @@ function getDateProgress(dateStr: string) {
 }
 
 async function loadPage(page: number) {
-  if (page < 1) return
+  if (page < 1 || page > totalPages.value) return
   dateMode.value = false
   currentFilterDate.value = ''
   currentPage.value = page
