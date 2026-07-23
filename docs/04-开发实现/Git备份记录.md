@@ -10,6 +10,7 @@
 
 | 日期 | Commit Hash | 分支 | 描述 |
 |------|------------|------|------|
+| 2026-07-23 | `710c30a` | master | fix: overdue display, plan status auto-complete, homepage plan filter, H5 tab rename |
 | 2026-06-05 | `1a57ed1` | master | fix: make disabled badge red and visible |
 | 2026-06-05 | `ec09284` | master | feat: schedule type config UI in create task drawer |
 | 2026-06-05 | `5bcd216` | master | docs: add project-overview, git-backup-record, update optimization-record |
