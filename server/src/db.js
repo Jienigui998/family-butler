@@ -119,13 +119,18 @@ export function initDB() {
     const dicts = [
       [uuidv4(), 'task_category', 'cat_kitchen', '🍳 厨房', 1],
       [uuidv4(), 'task_category', 'cat_clean', '🧹 清洁', 2],
-      [uuidv4(), 'task_category', 'cat_bedroom', '🛏️ 卧室', 3],
       [uuidv4(), 'task_category', 'cat_laundry', '🧺 洗衣', 4],
-      [uuidv4(), 'task_category', 'cat_garden', '🪴 花园', 5],
       [uuidv4(), 'task_category', 'cat_pet', '🐾 宠物', 6],
+      [uuidv4(), 'task_category', 'sport', '⚽ 运动', 7],
+      [uuidv4(), 'task_category', 'learn', '📚 学习', 8],
+      [uuidv4(), 'task_category', 'travel', '🏖️ 旅游', 9],
+      [uuidv4(), 'task_category', 'game', '🎮 游戏', 10],
       [uuidv4(), 'assignee', 'person_mom', '👩 妈妈', 1],
       [uuidv4(), 'assignee', 'person_dad', '👨 爸爸', 2],
       [uuidv4(), 'assignee', 'person_daughter', '👧 女儿', 3],
+      [uuidv4(), 'assignee', 'person_xuanxuan', '👦 轩轩', 4],
+      [uuidv4(), 'assignee', 'person_grandma', '👵 奶奶', 5],
+      [uuidv4(), 'assignee', 'person_grandpa', '👴 爷爷', 6],
     ];
     const insertMany = db.transaction((items) => {
       for (const item of items) {
